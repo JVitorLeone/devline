@@ -1,0 +1,16 @@
+{
+  "name": "esteira-marketplace",
+  "owner": {
+    "name": "João Vitor Leone Silva"
+  },
+  "metadata": {
+    "description": "Marketplace pessoal com o plugin esteira."
+  },
+  "plugins": [
+    {
+      "name": "esteira",
+      "source": "./",
+      "description": "Esteira de desenvolvimento agnóstica de projeto: perfil do repositório, demanda no Obsidian, abertura, revisão e correção de PR."
+    }
+  ]
+}

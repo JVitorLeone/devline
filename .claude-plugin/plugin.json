@@ -1,0 +1,9 @@
+{
+  "name": "esteira",
+  "version": "0.1.0",
+  "description": "Esteira de desenvolvimento agnóstica de projeto: perfil do repositório, demanda no Obsidian, abertura, revisão e correção de PR (Azure DevOps e GitHub).",
+  "author": {
+    "name": "João Vitor Leone Silva"
+  },
+  "keywords": ["esteira", "pull-request", "code-review", "azure-devops", "spec", "obsidian"]
+}
