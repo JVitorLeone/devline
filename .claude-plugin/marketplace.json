@@ -1,16 +1,16 @@
 {
-  "name": "esteira-marketplace",
+  "name": "devline-marketplace",
   "owner": {
     "name": "João Vitor Leone Silva"
   },
   "metadata": {
-    "description": "Marketplace pessoal com o plugin esteira."
+    "description": "Personal marketplace for the devline plugin."
   },
   "plugins": [
     {
-      "name": "esteira",
+      "name": "devline",
       "source": "./",
-      "description": "Esteira de desenvolvimento agnóstica de projeto: perfil do repositório, demanda no Obsidian, abertura, revisão e correção de PR."
+      "description": "Project-agnostic development pipeline: per-repository profile, work item folder in Obsidian, and opening, reviewing and fixing pull requests."
     }
   ]
 }

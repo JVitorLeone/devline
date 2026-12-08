@@ -1,85 +1,90 @@
 ---
 name: setup
-description: Configura a esteira para o usuário e para o repositório atual. Detecta plataforma (Azure DevOps ou GitHub), stack, comandos de build e teste, pasta de regras de review, convenções de commit e PR, arquivos sensíveis e skills do repositório, e grava o perfil do repositório e a configuração pessoal (cofre do Obsidian, variáveis de credencial). Use na primeira vez que a esteira roda num repositório, quando outra skill da esteira disser que falta perfil, ou com "--verificar" para conferir um perfil existente.
-argument-hint: "[--verificar]"
+description: Sets up devline for the user and for the current repository. Detects the platform (Azure DevOps or GitHub), stack, build and test commands, review rules folder, commit and PR conventions, sensitive files and the repository's own skills, then writes the repository profile and the personal config (Obsidian vault, credential variables). Use the first time devline runs in a repository, when another devline skill reports a missing profile, or with --check to verify an existing profile.
+argument-hint: "[--check]"
 ---
 
-# Esteira: setup
+# devline: setup
 
-Antes de começar, leia `${CLAUDE_PLUGIN_ROOT}/references/principios.md` e
-`${CLAUDE_PLUGIN_ROOT}/references/perfil-repositorio.md`. O schema e a ordem de busca dos arquivos estão
-lá; esta skill só descreve como preenchê-los.
+First read `${CLAUDE_PLUGIN_ROOT}/references/principles.md` and
+`${CLAUDE_PLUGIN_ROOT}/references/repo-profile.md`. The schema and the lookup order of both files are
+there; this skill only describes how to fill them in.
 
-## Modo `--verificar`
+Talk to the user in their `language` (user config; if it does not exist yet, the language they are
+writing in).
 
-Com um perfil existente: conferir que cada caminho existe, que `git remote` bate com `plataforma`, que a
-pasta de regras tem regras válidas (`filtrar-regras.ps1` com uma lista vazia: `invalidas` deve estar
-vazio) e que o cofre do Obsidian existe. Comandos de build/teste só rodam se o usuário pedir. Relatar o
-que está desatualizado e propor a correção. Não grava sem aprovação.
+## `--check` mode
 
-## Passo 1: configuração do usuário
+With an existing profile: check that every path exists, that `git remote` matches `platform`, that the
+rule folders contain valid rules (`filter-rules.ps1` with an empty list: `invalid` must be empty) and
+that the Obsidian vault exists. Build/test commands run only if the user asks. Report what is out of date
+and propose the fix. Do not write without approval.
 
-Se `~/.claude/esteira/config.yml` não existe:
+## Step 1: user config
 
-1. **Cofre do Obsidian.** Procurar pastas que contenham `.obsidian/` (até 3 níveis) em `~/Documents`,
-   `~` e na raiz dos discos locais. Mostrar as encontradas, com as pastas de primeiro nível de cada uma,
-   e perguntar qual usar. Perguntar também a pasta das demandas dentro do cofre, sugerindo uma que já
-   exista com cara de projeto (ex.: `Codex/{repo}/Demandas`) ou `Esteira/{repo}`.
-2. **Credenciais.** Só os nomes das variáveis de ambiente. Para Azure DevOps, verificar se `ADO_PAT`
-   existe no nível User ou Process (sem imprimir o valor). Para GitHub, `gh auth status`.
-3. **Identidade.** Nome como aparece na plataforma. No Azure DevOps, `ado.ps1 -Acao eu` devolve o nome
-   do dono do PAT: oferecer esse.
-4. Mostrar o YAML final (modelo em `${CLAUDE_PLUGIN_ROOT}/templates/config-usuario.yml`) e gravar após
-   o "sim".
+If `~/.claude/devline/config.yml` does not exist:
 
-## Passo 2: detectar o repositório
+1. **Obsidian vault.** Look for folders containing `.obsidian/` (up to 3 levels) under `~/Documents`, `~`
+   and the root of local drives. Show the ones found, with their top-level folders, and ask which one to
+   use. Ask for the work items folder inside the vault, suggesting an existing project-like folder (e.g.
+   `Codex/{repo}/WorkItems`) or `Devline/{repo}`.
+2. **Credentials.** Only the environment variable names. For Azure DevOps, check whether `ADO_PAT` exists
+   at User or Process level (without printing the value). For GitHub, `gh auth status`.
+3. **Identity.** Name as shown on the platform. On Azure DevOps, `ado.ps1 -Action me` returns the PAT
+   owner's name: offer it.
+4. **Language** for chat and notes.
+5. Show the final YAML (template in `${CLAUDE_PLUGIN_ROOT}/templates/user-config.yml`) and write it after
+   the "yes".
 
-Rodar a partir de `git rev-parse --show-toplevel`. Coletar, sem alterar nada:
+## Step 2: detect the repository
 
-| Item | Como detectar |
+Run from `git rev-parse --show-toplevel`. Collect, without changing anything:
+
+| Item | How to detect |
 |---|---|
-| Nome e plataforma | `git remote get-url origin` (`dev.azure.com`/`visualstudio.com` = azure-devops; `github.com` = github) |
-| Branch principal | `git symbolic-ref refs/remotes/origin/HEAD`; destinos comuns pelos PRs recentes (`ado.ps1 -Acao prs-ativos` ou `gh pr list`) |
-| Padrão de branch e work item | `git branch -r --sort=-committerdate \| head -50`: extrair o padrão dominante e o regex do id |
-| Convenção de commit | `git log --no-merges --format=%s -100`: proporção de `tipo(escopo): ...` |
-| Atribuição de IA | `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`: procurar proibição de Co-Authored-By/menção a IA |
+| Name and platform | `git remote get-url origin` (`dev.azure.com`/`visualstudio.com` = azure-devops; `github.com` = github) |
+| Main branch | `git symbolic-ref refs/remotes/origin/HEAD`; common targets from recent PRs (`ado.ps1 -Action active-prs` or `gh pr list`) |
+| Branch and work item pattern | `git branch -r --sort=-committerdate \| head -50`: dominant pattern and id regex |
+| Commit convention | `git log --no-merges --format=%s -100`: share of `type(scope): ...` |
+| Language of commits and PRs | the same log and recent PR titles |
+| AI attribution | `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`: look for a ban on Co-Authored-By / AI mentions |
 | Stack | `*.sln`, `*.csproj` (`<Project Sdk=` = SDK-style), `package.json`, `pom.xml`, `build.gradle`, `go.mod`, `pyproject.toml` |
-| Build e teste | `CLAUDE.md`, `README`, scripts do `package.json`, pipelines (`azure-pipelines*.yml`, `.github/workflows`), `.claude/launch.json`. Ver também a memória do projeto, se houver |
-| Regras de review | Pastas com `.md` cujo frontmatter tem `id`, `severity` e `glob` (`docs/code-review/rules` é comum) |
-| Regras de UI | `docs/ui*`, `design-system`, guias de estilo citados no `CLAUDE.md` |
-| Fatiamento de PR | Regras do `CLAUDE.md` do tipo "X vai em PR separado" |
-| Sensíveis | `web.config`, `app.config`, `appsettings.*.json`, `.env*`, `*.pfx`, `*.pem` presentes; proibições do `CLAUDE.md` |
-| Comandos proibidos | Proibições explícitas do `CLAUDE.md` |
-| Receitas | `.claude/skills/*/SKILL.md` do repositório: nome + descrição |
-| Fonte da US | Perguntar: arquivo (onde), work item do Azure DevOps, issue do GitHub ou nota do Obsidian. Varia por projeto |
+| Build and test | `CLAUDE.md`, `README`, `package.json` scripts, pipelines (`azure-pipelines*.yml`, `.github/workflows`), `.claude/launch.json`, and the project's memory if any |
+| Review rules | folders with `.md` files whose front matter has `id`, `severity` and `glob` (`docs/code-review/rules` is common) |
+| UI rules | `docs/ui*`, `design-system`, style guides cited in `CLAUDE.md` |
+| PR slicing | `CLAUDE.md` rules like "X goes in a separate PR" |
+| Sensitive files | `web.config`, `app.config`, `appsettings.*.json`, `.env*`, `*.pfx`, `*.pem`; bans in `CLAUDE.md` |
+| Forbidden commands | explicit bans in `CLAUDE.md` |
+| Recipes | the repository's `.claude/skills/*/SKILL.md`: name + description |
+| Spec source | ask: file (where), Azure DevOps work item, GitHub issue or Obsidian note. Varies per project |
 
-Nunca abrir arquivos sensíveis para detectar algo: o nome basta.
+Never open sensitive files to detect anything: the name is enough.
 
-## Passo 3: validar comandos
+## Step 3: validate commands
 
-Para `comandos.build` e `comandos.testes`, propor o comando e perguntar se pode rodar uma vez para
-validar (avisar a duração esperada; rodar em segundo plano se passar de 2 minutos). Registrar no
-`observacoes` o que aprender (ex.: "sem VPN, testes de banco saem ignorados"). Se o usuário não quiser
-rodar, gravar o comando marcado como `# não validado`.
+For `commands.build` and `commands.test`, propose the command and ask whether it may run once to validate
+(state the expected duration; run in the background if it exceeds 2 minutes). Record what you learn in
+`notes` (e.g. "without VPN, database tests are skipped"). If the user declines, write the command marked
+`# not validated`.
 
-## Passo 4: escolher onde gravar o perfil
+## Step 4: choose where to write the profile
 
-Perguntar:
+Ask:
 
-- **Pessoal** (`~/.claude/esteira/repos/<repo>.yml`): padrão. Não toca no repositório.
-- **Versionado** (`<repo>/.claude/esteira.yml`): o time compartilha. Não commitar sem pedido.
+- **Personal** (`~/.claude/devline/repos/<repo>.yml`): default. Does not touch the repository.
+- **Versioned** (`<repo>/.claude/devline.yml`): shared with the team. Do not commit unless asked.
 
-## Passo 5: revisar e gravar
+## Step 5: review and write
 
-Mostrar o YAML completo, com um comentário curto em cada valor detectado dizendo de onde veio
-(`# do CLAUDE.md`, `# de 87/100 commits`). Itens não detectados ficam ausentes, não chutados. Gravar após
-o "sim" e mostrar o caminho.
+Show the full YAML, with a short comment on each detected value saying where it came from
+(`# from CLAUDE.md`, `# 87/100 commits`). Undetected items are left out, not guessed. Write after the
+"yes" and show the path.
 
-## Passo 6: próximos passos
+## Step 6: next steps
 
-Sugerir, conforme o que existe:
+Suggest, depending on what exists:
 
-- Sem pasta de regras de review: ativar `review.regras_base: true` e, depois, extrair regras do
-  `CLAUDE.md` para uma pasta própria (oferecer fazer, uma regra por arquivo, no formato de
-  `${CLAUDE_PLUGIN_ROOT}/references/formato-regras.md`).
-- `/esteira:status` para ver ou criar a demanda da branch atual.
+- No review rules folder: enable `review.base_rules: true` and, later, extract rules from `CLAUDE.md`
+  into a folder of their own (offer to do it, one rule per file, in the format of
+  `${CLAUDE_PLUGIN_ROOT}/references/rule-format.md`).
+- `/devline:status` to see or create the work item for the current branch.

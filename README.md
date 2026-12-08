@@ -1,63 +1,72 @@
-# esteira
+# devline
 
-Plugin do Claude Code com uma esteira de desenvolvimento que funciona em qualquer repositório.
+A Claude Code plugin with a development pipeline that works in any repository.
 
-**A skill guarda o processo; o repositório guarda as regras.** Nada aqui cita projeto, tabela ou
-framework: comandos, regras de review, convenções e fonte da US vêm de um perfil por repositório. O
-histórico de cada demanda fica numa pasta do Obsidian.
+**The skill holds the process; the repository holds the rules.** Nothing here names a project, table or
+framework: commands, review rules, conventions and spec source come from a per-repository profile. Each
+work item's history lives in an Obsidian folder.
+
+Instructions are in English; what the plugin writes follows your settings: chat and notes in your
+`language`, commits, PR text and review comments in the repository's `conventions.language`.
 
 ## Skills
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `/esteira:setup` | Gera a configuração pessoal (cofre do Obsidian, credenciais) e o perfil do repositório. `--verificar` confere um perfil existente. |
-| `/esteira:status` | Onde a demanda está e qual o próximo passo. Cria a pasta da demanda. `--todas` lista as demandas do repositório. |
-| `/esteira:pr-abrir` | Conferência prévia (conflitos, fatiamento, convenções, review) e PR com título e descrição padronizados. |
-| `/esteira:pr-revisar` | Review por regras do repositório, avaliação em lote, verificação adversarial dos achados, postagem com confirmação. |
-| `/esteira:pr-corrigir` | Classifica as threads do PR contra o código atual, corrige, responde com evidência. `--conferir` reabre threads resolvidas sem correção. |
+| `/devline:setup` | Creates the personal config (Obsidian vault, credentials, language) and the repository profile. `--check` verifies an existing profile. |
+| `/devline:status` | Where the work item stands and what comes next. Creates the work item folder. `--all` lists the repository's work items. |
+| `/devline:pr-open` | Pre-flight checks (conflicts, slicing, conventions, review) and a PR with a standardized title and description. |
+| `/devline:pr-review` | Review against the repository rules, batch evaluation, adversarial verification of findings, posting with confirmation. |
+| `/devline:pr-fix` | Classifies PR threads against the current code, fixes, replies with evidence. `--check` reopens resolved threads that were not fixed. |
 
-Agentes internos: `avaliador-regras` e `verificador-achados`.
+Internal agents: `rule-evaluator` and `finding-verifier`.
 
-## Instalação
+## Install
 
 ```bash
-# 1. Registrar o marketplace (repositório privado: o git local precisa ter acesso)
-claude plugin marketplace add <usuario>/<repositorio>
+# 1. Register the marketplace (private repository: your local git must have access)
+claude plugin marketplace add <owner>/devline
 
-# 2. Instalar
-claude plugin install esteira@esteira-marketplace
+# 2. Install
+claude plugin install devline@devline-marketplace
 ```
 
-Para desenvolver o plugin sem instalar: `claude --plugin-dir <caminho deste repositório>`.
+To work on the plugin without installing it: `claude --plugin-dir <path to this repository>`.
 
-Depois, em cada repositório: `/esteira:setup`.
+Then, in each repository: `/devline:setup`.
 
-## Pré-requisitos
+## Requirements
 
-- Windows PowerShell 5.1 ou PowerShell 7 (scripts em `scripts/`).
-- Azure DevOps: PAT numa variável de ambiente (padrão `ADO_PAT`) com Code (Read & Write), Pull Request
-  Threads (Read & Write) e Work Items (Read).
-- GitHub: `gh` autenticado.
-- Obsidian: só a pasta do cofre no disco (a API REST não é necessária).
+- Windows PowerShell 5.1 or PowerShell 7 (scripts in `scripts/`).
+- Azure DevOps: a PAT in an environment variable (default `ADO_PAT`) with Code (Read & Write), Pull
+  Request Threads (Read & Write) and Work Items (Read).
+- GitHub: authenticated `gh`.
+- Obsidian: only the vault folder on disk (the REST API is not needed).
 
-## Estrutura
+## Layout
 
 ```
-.claude-plugin/   plugin.json e marketplace.json
-skills/           uma pasta por skill (SKILL.md)
-agents/           subagentes usados pelas skills
-references/       documentos compartilhados: princípios, perfil, pasta da demanda, regras, plataformas
-templates/        modelos de perfil, estado da demanda, descrição e comentários de PR
-regras-base/      regras de review genéricas (ativadas por review.regras_base no perfil)
-scripts/          ado.ps1 (Azure DevOps) e filtrar-regras.ps1 (glob de regras)
+.claude-plugin/   plugin.json and marketplace.json
+skills/           one folder per skill (SKILL.md)
+agents/           subagents used by the skills
+references/       shared documents: principles, profile, work item folder, rules, platforms
+templates/        user config, work item state, PR description and PR comment templates
+base-rules/       generic review rules (enabled by review.base_rules in the profile)
+scripts/          ado.ps1 (Azure DevOps) and filter-rules.ps1 (rule globs)
 ```
 
-## Roteiro
+## Roadmap
 
-- [x] Fase 0: setup, status
-- [x] Fase 3: pr-abrir, pr-revisar, pr-corrigir
-- [ ] Fase 1: demanda-analisar, demanda-decisoes, demanda-spec-plan
-- [ ] Fase 1: demanda-executar, demanda-validar, demanda-divergencias (QA)
-- [ ] Fase 2: ui-validar (regras de UI por projeto)
-- [ ] Sonar como fonte do pr-corrigir
+- [x] Phase 0: setup, status
+- [x] Phase 3: pr-open, pr-review, pr-fix
+- [ ] Phase 1: spec-analyze, decisions, spec-plan
+- [ ] Phase 1: implement, validate, qa-divergences
+- [ ] Phase 2: ui-check (per-project UI rules)
+- [ ] Sonar as a pr-fix source
 - [ ] Evals (`claude plugin eval`)
+
+## Known limitations
+
+- Not yet exercised end to end: writes (PR creation, thread posting) on Azure DevOps and the GitHub path.
+- The hidden `<!-- devline:verified -->` marker in PR replies has not been checked for rendering on Azure
+  DevOps.

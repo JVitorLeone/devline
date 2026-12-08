@@ -1,9 +1,9 @@
 {
-  "name": "esteira",
+  "name": "devline",
   "version": "0.1.0",
-  "description": "Esteira de desenvolvimento agnóstica de projeto: perfil do repositório, demanda no Obsidian, abertura, revisão e correção de PR (Azure DevOps e GitHub).",
+  "description": "Project-agnostic development pipeline: per-repository profile, work item folder in Obsidian, and opening, reviewing and fixing pull requests (Azure DevOps and GitHub).",
   "author": {
     "name": "João Vitor Leone Silva"
   },
-  "keywords": ["esteira", "pull-request", "code-review", "azure-devops", "spec", "obsidian"]
+  "keywords": ["devline", "pull-request", "code-review", "azure-devops", "github", "spec", "obsidian"]
 }

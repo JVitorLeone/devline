@@ -1,0 +1,15 @@
+# Personal devline configuration (~/.claude/devline/config.yml).
+# Applies to every repository. Never put credential values here: only environment variable NAMES.
+
+obsidian:
+  vault: "{{path to the vault, the folder that contains .obsidian}}"
+  work_items_folder: "Devline/{repo}"
+
+credentials:
+  azure_devops_pat: ADO_PAT
+  github: gh
+
+identity:
+  name: "{{name as shown on Azure DevOps / GitHub}}"
+
+language: pt-BR
