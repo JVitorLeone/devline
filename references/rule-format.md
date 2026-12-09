@@ -61,5 +61,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 ```
 
 Output: JSON with `applicable` (rule + matching files + evaluation mode), `prLevel` (rules without glob),
-`notApplicable` (ids with no matching file) and `invalid` (files without valid front matter).
+`notApplicable` (ids with no matching file), `dynamic` (UI rules with `check: dynamic | both`, whatever
+their glob; see `ui-rules.md`) and `invalid` (files without valid front matter).
 When the same id exists in more than one folder, the folder listed **last** wins.

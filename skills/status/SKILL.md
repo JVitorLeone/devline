@@ -57,9 +57,18 @@ Suggested next step by phase:
 
 | Phase | Suggestion |
 |---|---|
-| `implementation` with work done | `/devline:pr-review` (local), then `/devline:pr-open` |
+| new folder, no `analysis.md` | `/devline:spec-analyze <spec>` |
+| `analysis` | finish `/devline:spec-analyze`; send the questions in `po-questions.md` |
+| `waiting-po` | `/devline:decisions "<answer>"` when the PO answers; or `/devline:spec-plan` going ahead on assumptions |
+| `spec-plan` | `/devline:spec-plan` (draft or re-plan), then approve |
+| `implementation` | `/devline:implement --next` (only after the user says to start); all tasks done → `/devline:validate` |
+| `validation` | `/devline:validate`; screens → `/devline:ui-check`; ready → `/devline:pr-review` (local), then `/devline:pr-open` |
 | `pr` / `review` with active threads | `/devline:pr-fix <pr>` |
 | `review` without active threads | `/devline:pr-fix <pr> --check` or wait for reviewers |
-| other phases | whatever is in "Next steps"; the analysis, spec, implementation, validation and UI skills do not exist yet in this plugin version |
+| `fixes` | `/devline:implement` for the fix tasks, then reply (`/devline:pr-fix` or `/devline:qa-divergences --respond`) |
+| `qa` | `/devline:qa-divergences <document>` when QA reports; `--respond` when the fixes are done |
+
+Also flag: blocking Q-xx still open, decisions newer than the plan approval (re-plan needed), plan tasks
+still pending, and a `validation.md` older than the last commit.
 
 Do not run the next skill on your own: suggest it and wait.

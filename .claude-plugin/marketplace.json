@@ -4,13 +4,13 @@
     "name": "João Vitor Leone Silva"
   },
   "metadata": {
-    "description": "Personal marketplace for the devline plugin."
+    "description": "Project-agnostic development pipeline: from the spec to the merged PR, with each work item kept in Obsidian."
   },
   "plugins": [
     {
       "name": "devline",
       "source": "./",
-      "description": "Project-agnostic development pipeline: per-repository profile, work item folder in Obsidian, and opening, reviewing and fixing pull requests."
+      "description": "Spec analysis, decisions, spec and plan, implementation, validation, QA divergences, UI checks and pull requests, driven by a per-repository profile."
     }
   ]
 }

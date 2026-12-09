@@ -1,0 +1,87 @@
+---
+name: validate
+description: Validates a work item's implementation with evidence - test counts against the baseline (including skipped), mutation checks that prove the tests catch broken logic, an independent audit against the ORIGINAL spec, and functional (E2E) checks with permission - and records the result in validation.md. Use when the user asks to validate, check the implementation against the spec, see whether everything was delivered, or before opening a PR or handing over to QA.
+argument-hint: "[work item id] [--no-e2e] [--only tests|mutation|audit|e2e]"
+---
+
+# devline: validate
+
+Read first: `${CLAUDE_PLUGIN_ROOT}/references/principles.md`,
+`${CLAUDE_PLUGIN_ROOT}/references/work-item-folder.md` and
+`${CLAUDE_PLUGIN_ROOT}/references/repo-profile.md`.
+
+Validation measures; it does not fix. Gaps become plan tasks for `/devline:implement`. Template:
+`${CLAUDE_PLUGIN_ROOT}/templates/work-item/validation.md`.
+
+## 1. Context
+
+- Resolve the work item; read the original spec (`source/`, latest version), `decisions.md` (valid),
+  `spec.md`, `plan.md` and an existing `validation.md`.
+- Ref under validation: the work item's branch at `HEAD` (say the SHA). Uncommitted changes: say so; the
+  result is about the working tree, not a commit.
+- Changed files: `git diff --name-status $(git merge-base origin/<base> HEAD)` plus the working tree.
+
+## 2. Tests
+
+Run `commands.build`, then `commands.test` with the area's filter (and the whole suite if the profile
+says it is affordable). Record passed / failed / **skipped** with the SHA and compare with the baseline:
+
+- new failures: list them; a failure that already existed in the baseline is marked pre-existing;
+- **skipped above the baseline**: the result is not valid (database unreachable, VPN down, missing
+  configuration). Say so and do not conclude;
+- tests added by this work item: count them.
+
+## 3. Mutation checks
+
+If `validation.mutation_checks` is true (default), prove the tests catch the critical logic. For each AC
+whose verification is a test and whose logic is a calculation, condition, boundary or message:
+
+1. Make one deliberate small break (`> ` → `>=`, a divisor, a swapped branch, a changed message).
+2. Run only the tests for that area. At least one must fail.
+3. **Revert**, and confirm `git diff` for that file is back to what it was (empty if it was committed).
+
+A mutation no test catches = a gap ("AC-07 has no test that fails when the cut-off changes"). Never leave
+a mutation in place; if a revert fails, stop and say exactly what to restore. Up to ~8 mutations, the
+riskiest logic first.
+
+## 4. Audit against the original spec
+
+The team's spec can drop or reinterpret requirements, so audit against the **original**.
+
+- Items: every RN, AC, MSG and BDD scenario from `analysis.md`, plus any requirement in the original spec
+  that `analysis.md` missed (re-read the spec for this).
+- Split into batches of ~15 items by area and run `devline:spec-auditor` subagents in parallel. Each gets:
+  its items with the spec excerpts, `decisions.md`, the ref, the changed files, and the user's language.
+- **Verify before reporting**: re-check yourself every `partial`, `not-met` and `unverifiable` verdict,
+  and a sample of `met` ones (at least the MSG items, character by character). Fix the verdicts that are
+  wrong and say how many changed.
+
+## 5. Functional (E2E)
+
+Only if `e2e.available` and not `--no-e2e`. Running the app, real data loads and database writes need
+**explicit permission each time** (`e2e.requires_permission`): say what will run, against which
+environment/database, and what data it changes.
+
+- Start the app as `e2e.how_to_start` says.
+- Run the BDD scenarios that unit tests cannot cover (screens, end-to-end flows, files produced). Use the
+  repository's E2E tooling if the profile mentions it; otherwise drive a browser, if one is available in
+  the session.
+- Evidence: what was observed, values checked in the database (read-only queries, allowed only if no
+  forbidden command is involved), files produced. Never print credentials or connection strings.
+- For screens, suggest `/devline:ui-check` for alignment, spacing and messages.
+
+## 6. Result
+
+Write `validation.md`: test runs table (append, keep history), mutation table, audit table (item,
+verdict, evidence, test), functional table, gaps.
+
+For each gap, propose a new T-xx (or a change to an existing task) and ask whether to add it to
+`plan.md`. Items marked `unverifiable` that need the PO become Q-xx.
+
+Present: test numbers vs. baseline, mutation score (caught/total), audit counts by verdict, E2E result,
+gaps. Conclusion in one line: **ready for PR**, or what is missing.
+
+## 7. Record
+
+`state.md`: phase `validation` (or `pr` when ready), history line with the numbers, next steps
+(`/devline:implement` for gaps, `/devline:ui-check`, `/devline:pr-review`, `/devline:pr-open`).

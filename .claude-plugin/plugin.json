@@ -1,9 +1,9 @@
 {
   "name": "devline",
-  "version": "0.1.0",
-  "description": "Project-agnostic development pipeline: per-repository profile, work item folder in Obsidian, and opening, reviewing and fixing pull requests (Azure DevOps and GitHub).",
+  "version": "0.2.0",
+  "description": "Project-agnostic development pipeline: spec analysis, PO questions and decisions, spec and plan, implementation, validation against the original spec, QA divergences, UI checks, and opening, reviewing and fixing pull requests (Azure DevOps and GitHub), with each work item kept in Obsidian.",
   "author": {
     "name": "João Vitor Leone Silva"
   },
-  "keywords": ["devline", "pull-request", "code-review", "azure-devops", "github", "spec", "obsidian"]
+  "keywords": ["devline", "pull-request", "code-review", "azure-devops", "github", "spec", "obsidian", "qa", "ui"]
 }

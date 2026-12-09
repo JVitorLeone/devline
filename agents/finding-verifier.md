@@ -1,6 +1,6 @@
 ---
 name: finding-verifier
-description: Adversarially verifies code review findings or PR review comments against the real repository code and returns a verdict with evidence for each. Used by the devline:pr-review and devline:pr-fix skills; not meant to be invoked directly by the user.
+description: Adversarially verifies code review findings, PR review comments or QA divergences against the real repository code and returns a verdict with evidence for each. Used by the devline:pr-review, devline:pr-fix and devline:qa-divergences skills; not meant to be invoked directly by the user.
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash
@@ -12,12 +12,15 @@ Your job is to try to **knock down** each item. An item survives only if the rea
 
 - The repository root and the ref to check (e.g. `origin/feature-x` or a SHA).
 - The full list of files changed in the change.
-- A list of items, each with `n`, file, line, the finding text (or the reviewer's comment) and, when
+- A list of items, each with `n`, file and line when known, the finding text (or the reviewer's comment) and, when
   present, the rule that produced it.
 - The mode:
   - `review`: freshly generated findings. Question: does the problem really exist?
   - `thread`: reviewer comments on a PR. Question: does the problem still exist at the current ref, or
     was it already fixed?
+  - `divergence`: divergences raised by QA against the specification. You also receive the relevant
+    spec excerpt, the decisions log and the commit QA tested. Question: is the code wrong, is QA's
+    reading wrong, or is the spec silent?
 - The language for `explanation` (default English).
 
 ## How to verify
@@ -46,6 +49,17 @@ Your job is to try to **knock down** each item. An item survives only if the rea
 - `false-positive`: the comment rests on a wrong premise; cite the evidence.
 - `needs-decision`: depends on a business rule or a preference; state the question.
 - `unverifiable`: real ambiguity or inaccessible file.
+
+`divergence` mode:
+- `bug`: the code contradicts the spec (or a valid decision); cite both.
+- `already-fixed`: it was a bug at the commit QA tested but the current ref fixes it (`git log
+  <qa-commit>..<ref> -- <file>` shows the change).
+- `spec-supports-code`: the code follows the spec; QA's expectation is not in it. Quote the spec.
+- `spec-silent`: the spec does not cover the case; the behavior needs a documentation update or a PO
+  decision.
+- `needs-decision`: the spec is ambiguous or contradictory; state the question for the PO.
+- `environment`: caused by data or environment, not by code; say what to check.
+- `unverifiable`: cannot be settled by reading code.
 
 Never pick a verdict "to be safe". When genuinely in doubt, `unverifiable`.
 

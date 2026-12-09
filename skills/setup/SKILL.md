@@ -51,12 +51,14 @@ Run from `git rev-parse --show-toplevel`. Collect, without changing anything:
 | Stack | `*.sln`, `*.csproj` (`<Project Sdk=` = SDK-style), `package.json`, `pom.xml`, `build.gradle`, `go.mod`, `pyproject.toml` |
 | Build and test | `CLAUDE.md`, `README`, `package.json` scripts, pipelines (`azure-pipelines*.yml`, `.github/workflows`), `.claude/launch.json`, and the project's memory if any |
 | Review rules | folders with `.md` files whose front matter has `id`, `severity` and `glob` (`docs/code-review/rules` is common) |
-| UI rules | `docs/ui*`, `design-system`, style guides cited in `CLAUDE.md` |
+| UI | rules: `docs/ui*`, `design-system`, style guides cited in `CLAUDE.md`; views: extensions of the view files in the repo (`ui.views`); i18n: resource/translation files (`*.resx`, `locales/`, `i18n/`); local URL and iframe: `.claude/launch.json`, `CLAUDE.md`. Ask whether to enable `ui.base_rules` |
+| E2E | `.claude/launch.json`, E2E projects (Playwright, Cypress, Selenium), `CLAUDE.md`. Whether running it needs permission (default yes) |
 | PR slicing | `CLAUDE.md` rules like "X goes in a separate PR" |
 | Sensitive files | `web.config`, `app.config`, `appsettings.*.json`, `.env*`, `*.pfx`, `*.pem`; bans in `CLAUDE.md` |
 | Forbidden commands | explicit bans in `CLAUDE.md` |
 | Recipes | the repository's `.claude/skills/*/SKILL.md`: name + description |
-| Spec source | ask: file (where), Azure DevOps work item, GitHub issue or Obsidian note. Varies per project |
+| Spec source | ask: file (where), Azure DevOps work item, GitHub issue or Obsidian note; how the specs are structured (`notes`); where QA documents arrive (`qa_location`). Varies per project |
+| Validation | `validation.mutation_checks` and `baseline_before_implement` default to true; ask only if the test suite is slow |
 
 Never open sensitive files to detect anything: the name is enough.
 
@@ -87,4 +89,6 @@ Suggest, depending on what exists:
 - No review rules folder: enable `review.base_rules: true` and, later, extract rules from `CLAUDE.md`
   into a folder of their own (offer to do it, one rule per file, in the format of
   `${CLAUDE_PLUGIN_ROOT}/references/rule-format.md`).
-- `/devline:status` to see or create the work item for the current branch.
+- No UI rules: `/devline:ui-check --learn <2-5 screens considered correct>` to propose them.
+- `/devline:status` to see or create the work item for the current branch, or
+  `/devline:spec-analyze <spec>` to start a new one.

@@ -21,19 +21,34 @@ was analyzed, decided, approved and delivered. Chat is ephemeral; the folder is 
    ask.
 4. Not found: offer to create it from `templates/state.md` (it is a local write to the vault; say where).
 
+## Templates
+
+`${CLAUDE_PLUGIN_ROOT}/templates/state.md` and `${CLAUDE_PLUGIN_ROOT}/templates/work-item/*.md`. Fill the
+`{{...}}` placeholders, translating headings to the user's `language`; IDs, file names and the status
+words skills parse (`open`, `valid`, `revoked`, `approved`, `pending`, `done`, verdicts) stay as they are.
+Remove placeholders that have no content instead of leaving them.
+
+## Source documents
+
+- Copy every document received (spec, new spec version, QA document) into the folder **unchanged** before
+  working on it, so later skills read the same text. A new version gets a new file
+  (`source/<name> v2.md`); the old one stays.
+- The user provides documents already without embedded images. If one is still too large to read whole
+  (over ~1 MB, or a read is refused), say so and ask for a lighter export; do not try to clean it.
+
 ## Layout
 
 ```
 <ID> - <title>/
   state.md           phase, branch, PRs, approved gates, next steps
-  source/            original spec (plus a copy without base64 images), attachments, QA document
+  source/            original spec as received (one file per version), attachments
   analysis.md        scope, RN-xx and AC-xx, references in the code, risks
   po-questions.md    Q-xx: context, options, impact, status, answer
   decisions.md       D-xx: decision, origin, date, "revokes D-yy"
   spec.md            what: verifiable AC, out of scope, applied decisions
   plan.md            how: T-xx tasks with files, test and verification
   validation.md      AC → test → evidence matrix; test counts
-  qa-divergences/    DIV-xx raised by QA and the developer's response
+  qa-divergences/    QA documents as received, triage (<name>.triage.md) and the response copy
   pr.md              generated title and description, PR links
   reviews/           reports from /devline:pr-review and /devline:pr-fix (one per run)
 ```
@@ -49,6 +64,7 @@ File names and section headings are fixed (skills parse them); the text inside i
 |---|---|---|
 | `RN-xx` | Business rule from the spec | `analysis.md` (keep the spec's own numbering when it has one) |
 | `AC-xx` | Verifiable acceptance criterion | `analysis.md` / `spec.md` |
+| `MSG-xx` | User-facing message, verbatim from the spec | `analysis.md` |
 | `Q-xx` | Question for the PO | `po-questions.md` |
 | `D-xx` | Decision taken | `decisions.md` |
 | `T-xx` | Plan task | `plan.md` |

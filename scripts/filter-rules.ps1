@@ -8,6 +8,7 @@
     applicable     rules with a glob that matches at least one file (with the matching files)
     prLevel        rules without a glob (evaluated over the whole PR, always inline)
     notApplicable  ids of rules with a glob that matched no file
+    dynamic        rules with check: dynamic or both (UI rules checked on the rendered screen)
     invalid        .md files without valid front matter (no id)
 
   When the same id exists in more than one folder, the folder listed LAST wins
@@ -151,6 +152,7 @@ foreach ($dir in $dirs) {
             severity   = if ($fm.ContainsKey('severity')) { [string]$fm['severity'] } else { 'warning' }
             category   = if ($fm.ContainsKey('category')) { [string]$fm['category'] } else { 'other' }
             evaluation = if ($fm.ContainsKey('evaluation')) { [string]$fm['evaluation'] } else { 'batch' }
+            check      = if ($fm.ContainsKey('check')) { [string]$fm['check'] } else { $null }
             glob       = $globs
             path       = $file.FullName
         }
@@ -163,7 +165,9 @@ $notApplicable = @()
 $opt = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
 foreach ($r in $byId.Values) {
     if ($r.glob.Count -eq 0) {
-        $prLevel += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = 'inline'; path = $r.path }
+        # A rule checked only on the rendered screen cannot be evaluated on a diff: it is listed in "dynamic" only.
+        if ($r.check -eq 'dynamic') { continue }
+        $prLevel += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = 'inline'; check = $r.check; path = $r.path }
         continue
     }
     $regexes = @($r.glob | ForEach-Object { New-Object System.Text.RegularExpressions.Regex((ConvertTo-GlobRegex $_), $opt) })
@@ -172,12 +176,15 @@ foreach ($r in $byId.Values) {
         foreach ($rx in $regexes) { if ($rx.IsMatch($f)) { $hits += $f; break } }
     }
     if ($hits.Count -gt 0) {
-        $applicable += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = $r.evaluation; path = $r.path; files = $hits }
+        $applicable += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = $r.evaluation; check = $r.check; path = $r.path; files = $hits }
     }
     else {
         $notApplicable += $r.id
     }
 }
+
+# Rules checked on the rendered screen (check: dynamic | both), whatever their glob.
+$dynamic = @($byId.Values | Where-Object { $_.check -eq 'dynamic' -or $_.check -eq 'both' } | ForEach-Object { [pscustomobject]@{ id = $_.id; title = $_.title; severity = $_.severity; category = $_.category; check = $_.check; path = $_.path } })
 
 $result = [pscustomobject]@{
     totalRules    = $byId.Count
@@ -185,6 +192,7 @@ $result = [pscustomobject]@{
     applicable    = $applicable
     prLevel       = $prLevel
     notApplicable = $notApplicable
+    dynamic       = $dynamic
     invalid       = $invalid
 }
 $json = $result | ConvertTo-Json -Depth 8

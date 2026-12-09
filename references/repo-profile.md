@@ -63,7 +63,8 @@ work_item:
 spec_source:                              # where specifications come from; varies per project
   kind: file                              # file | azure-devops-workitem | github-issue | obsidian
   location: "~/Downloads"                 # folder to search, when kind = file
-  notes: "specs are .md with base64 images: make a copy without images before reading"
+  notes: "specs arrive as .md exported from Word, already without images"
+  qa_location: "~/Downloads"              # where QA divergence documents arrive, if different
 
 commands:
   build: "..."                            # full command, tested during setup
@@ -101,9 +102,20 @@ security:
   forbidden_commands: ["sqlcmd"]
   local_only_files: ["**/web.config"]     # usually modified locally; stash only these when switching branches
 
+validation:
+  mutation_checks: true                   # break critical logic on purpose to prove a test catches it
+  baseline_before_implement: true         # record test counts before the first change
+
 ui:
-  rules: []                               # project UI rule folders or files; empty = no rules
+  rules: []                               # project UI rule folders (format of ui-rules.md); empty = none
+  base_rules: false                       # include the plugin's generic UI rules (ui-base-rules/)
   base_url: ""                            # where the app runs locally
+  views: ["**/*.cshtml", "**/*.html", "**/*.vue", "**/*.tsx"]   # files that count as UI for the static pass
+  i18n: "Resource*.resx; texts resolved by key"                  # how user-visible text is stored
+  spacing_scale: []                       # allowed spacing in px, e.g. [4, 8, 12, 16, 24, 32]
+  tolerance_px: 2                         # alignment tolerance
+  viewports: ["1366x768", "1920x1080"]    # sizes to check
+  frame: ""                               # CSS selector of the iframe that holds screens, if the app uses one
 
 recipes:                                  # repository skills that implementation must use
   - when: "adding a column to an existing table"
