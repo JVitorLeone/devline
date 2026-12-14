@@ -42,12 +42,14 @@ Pre-existing failures are recorded as such, so they are not blamed on this work 
 2. Open the similar code named in the plan and follow its pattern. If a recipe is listed, invoke that
    skill and follow it.
 3. **Test first**: write the test the plan names; run it and **see it fail for the right reason**. A test
-   that passes before the change proves nothing: fix the test.
+   that passes before the change proves nothing: fix the test. Follow `superpowers:test-driven-development`
+   (principle 12) for the red-green cycle; the test to write is still the one in the plan.
 4. Implement the change. Respect `security.never_read` (never open), `security.forbidden_commands`
    (never run), and the repository rules listed in `spec.md`.
 5. Run build (`commands.build`) and the task's verification. Then the area's tests
    (`commands.test` + `test_filter`). Report passed/failed/**skipped**; skips above the baseline
-   invalidate the result (`commands.warn_on_skipped`).
+   invalidate the result (`commands.warn_on_skipped`). A failure you do not understand: use
+   `superpowers:systematic-debugging` to find the root cause before changing code.
 6. Run `filter-rules.ps1` on the files the task touched and check the `error` rules yourself against the
    diff. Fix violations now.
 7. Update `plan.md` (task status `done (<sha or "uncommitted">, <test result>)`) and `state.md` (Now,
@@ -73,6 +75,9 @@ When the user says to commit:
 - Push is a separate gate.
 
 ## 7. Wrap up
+
+Before reporting a task as done, apply `superpowers:verification-before-completion`: the claim must
+rest on the command output of this run, not on an earlier one.
 
 After the run: tasks done (with test counts), tasks left, deviations recorded. When all tasks are done,
 set phase `validation` and suggest `/devline:validate`.

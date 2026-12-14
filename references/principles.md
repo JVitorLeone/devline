@@ -86,3 +86,16 @@ say "repository rules").
 
 Every skill that produces something relevant to a work item writes it to the work item folder in
 Obsidian (`work-item-folder.md`) and updates `state.md`. Chat is ephemeral; the folder is the history.
+
+## 12. Companion skills (superpowers)
+
+devline depends on the `superpowers` plugin and uses a few of its discipline skills at fixed points:
+`superpowers:test-driven-development`, `superpowers:systematic-debugging`,
+`superpowers:verification-before-completion` and `superpowers:receiving-code-review`. A skill names
+them where they apply; invoke them with the Skill tool. If one is not available, follow the devline step
+as written and continue.
+
+devline's flow wins over anything a companion skill says: its gates, its work item files and its plan
+format. Do not start `superpowers:brainstorming`, `superpowers:writing-plans`,
+`superpowers:executing-plans` or `superpowers:finishing-a-development-branch` inside a devline skill;
+`spec-analyze`, `spec-plan`, `implement` and `pr-open` cover those steps.

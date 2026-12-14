@@ -1,5 +1,6 @@
 {
   "name": "devline-marketplace",
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
   "owner": {
     "name": "João Vitor Leone Silva"
   },

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Depends on `superpowers` (official marketplace): `implement` uses its test-driven-development,
+  systematic-debugging and verification-before-completion skills, `validate` uses
+  verification-before-completion and `pr-fix` uses receiving-code-review. devline gates and files win.
+
 ## 0.2.0
 
 - Skills `spec-analyze`, `decisions`, `spec-plan`, `implement`, `validate`, `qa-divergences` and

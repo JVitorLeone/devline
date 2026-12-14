@@ -38,7 +38,9 @@ Show the counts: total, to handle under the filter, per reviewer and per file.
 
 ## 2. Classify
 
-For each thread to handle, the question is: does the problem still exist at the current ref?
+For each thread to handle, the question is: does the problem still exist at the current ref? Treat each
+comment as `superpowers:receiving-code-review` says (principle 12): verify it against the code before
+agreeing, and push back with evidence when it is wrong.
 
 Send to `subagent_type: devline:finding-verifier`, mode `thread`, in batches of up to ~15 threads grouped
 by file, in parallel. Pass: repository root, ref, full list of PR files, the language for explanations

@@ -54,6 +54,9 @@ Then, in each repository: `/devline:setup`.
 
 ## Requirements
 
+- The `superpowers` plugin from the official marketplace (`claude-plugins-official`). It is a declared
+  dependency: installing devline installs and enables it. devline uses only its TDD, debugging,
+  verification and code-review-reception skills, and its own flow takes precedence.
 - Windows PowerShell 5.1 or PowerShell 7 (scripts in `scripts/`).
 - Azure DevOps: a PAT in an environment variable (default `ADO_PAT`) with Code (Read & Write), Pull
   Request Threads (Read & Write) and Work Items (Read).

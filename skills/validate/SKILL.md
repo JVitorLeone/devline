@@ -79,7 +79,9 @@ For each gap, propose a new T-xx (or a change to an existing task) and ask wheth
 `plan.md`. Items marked `unverifiable` that need the PO become Q-xx.
 
 Present: test numbers vs. baseline, mutation score (caught/total), audit counts by verdict, E2E result,
-gaps. Conclusion in one line: **ready for PR**, or what is missing.
+gaps. Conclusion in one line: **ready for PR**, or what is missing. Before concluding "ready", apply
+`superpowers:verification-before-completion` (principle 12): every number comes from a command run in
+this validation.
 
 ## 7. Record
 
