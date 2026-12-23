@@ -70,3 +70,14 @@ test('implement: the run names every step', () => {
     has('skills/implement/SKILL.md', s);
   }
 });
+
+test('validate: safe mutation, no phantom field', () => {
+  has('skills/validate/SKILL.md', /git restore --source=HEAD/);
+  not('skills/validate/SKILL.md', /affordable/);
+  not('skills/validate/SKILL.md', /is true \(default\)/);
+});
+
+test('validate and ui-check know the run', () => {
+  for (const s of ['validate', 'ui-check']) has(`skills/${s}/SKILL.md`, /\*\*Inside a run\*\*/);
+  has('skills/ui-check/SKILL.md', /ExcludeList/);
+});
