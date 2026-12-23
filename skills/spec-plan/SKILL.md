@@ -93,6 +93,8 @@ save in the profile what belongs there):
   rules (`ui.base_rules`), and whether a browser tool is available in this session;
 - which screen checks have to save something.
 
+An answer not saved in the profile goes to "Access and data" in `plan.md`, where a later session finds it.
+
 **Then ask for the approval** with `AskUserQuestion` (in chat if that tool is not available), in the user's
 language. The user may see only this question: write names, tables and screens out in full.
 

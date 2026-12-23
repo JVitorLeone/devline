@@ -43,7 +43,10 @@ function ConvertTo-GlobRegex([string]$glob) {
     $g = $glob.Trim().Replace('\', '/')
     if ($g.StartsWith('./')) { $g = $g.Substring(2) }
     if ($g.StartsWith('/')) { $g = $g.Substring(1) }
+    $isFolder = $g.EndsWith('/')
+    $g = $g.TrimEnd('/')
     if (-not $g.Contains('/')) { $g = '**/' + $g }
+    if ($isFolder) { $g += '/**' }
     $sb = New-Object System.Text.StringBuilder
     $i = 0
     $inBraces = $false
@@ -150,6 +153,7 @@ $list = @($list | ForEach-Object { $_.Trim().Replace('\', '/').TrimStart('/') } 
 $forbidden = @()
 if ($ExcludeList) {
     $exclude = @([System.IO.File]::ReadAllLines((Resolve-Path $ExcludeList).Path, $utf8) | Where-Object { $_.Trim() -ne '' } | ForEach-Object {
+            if ($_.Trim() -match '^["'']') { throw "ExcludeList: one glob per line, without quotes: $_" }
             try { ConvertTo-GlobRegex $_ } catch { throw "ExcludeList: $($_.Exception.Message)" }
         })
     $forbidden = @($list | Where-Object { Test-AnyMatch $exclude $_ })

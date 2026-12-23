@@ -42,7 +42,7 @@ Show the list of decisions you understood **before** writing, each with quote, o
 revoked. Write after the user confirms (adjusting the list is not confirmation of the rest).
 
 **The answer to a stop** of an active run (`/devline:implement`) is already confirmed: write it without
-asking, with the user's words as the quote, update `spec.md` and `plan.md` right away, keep the phase and
+asking, with the user's words as the quote and "at a stop of the run (PR n)" after the origin, update `spec.md` and `plan.md` right away, keep the phase and
 both approvals, and go back to the run.
 
 ## 3. Write

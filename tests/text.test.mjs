@@ -112,3 +112,27 @@ test('status and setup know the new fields', () => {
 test('a diff without file names is named as a way to leak a forbidden file', () => {
   for (const f of ['references/principles.md', 'skills/implement/SKILL.md']) has(f, /`git diff`, `git show <commit>`\s+(and|or) `git log -p` without file names/);
 });
+
+test('git grep exclusion covers globs without a folder', () => {
+  for (const f of ['agents/rule-evaluator.md', 'agents/finding-verifier.md', 'agents/spec-auditor.md', 'references/principles.md']) has(f, /without `\/` needs `\*\*\/` in front/);
+});
+
+test('a file the user had staged stays out of the commit', () => has('skills/implement/SKILL.md', /`git commit -m <message> -- <files>`/));
+
+test('resuming at step start still creates the branch and measures the baseline', () => has('skills/implement/SKILL.md', /With `step: start`, do step 1 in full/));
+
+test('what the plan or the run already says is not asked again', () => {
+  has('skills/implement/SKILL.md', /neither the plan nor\s+`run\.covers` says it/);
+  has('skills/spec-plan/SKILL.md', /not\s+saved in the profile goes to "Access and data"/);
+  has('templates/work-item/plan.md', /\{\{Test writes\}\}/);
+});
+
+test('a decision taken at a stop is recognizable later', () => {
+  for (const f of ['skills/decisions/SKILL.md', 'templates/work-item/decisions.md', 'skills/implement/SKILL.md', 'skills/status/SKILL.md']) has(f, /at a stop of the run/);
+});
+
+test('the run writes what a compaction would lose', () => {
+  has('skills/implement/SKILL.md', /`run\.baseline`/);
+  has('skills/implement/SKILL.md', /`run\.rounds`/);
+  has('skills/implement/SKILL.md', /put its SHA in the task status/);
+});

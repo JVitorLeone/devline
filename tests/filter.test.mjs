@@ -76,3 +76,9 @@ test('without -ExcludeList nothing is forbidden, and an empty list is accepted',
   const r = await filter([], { cs: '["**/*.cs"]' });
   assert.deepEqual(r.forbidden, []);
 });
+
+test('exclusion list: a folder protects its files, a quoted line stops the script', async () => {
+  const r = await filter(['secrets/a.txt', 'src/a.cs'], { all: '["**/*"]' }, ['/secrets/']);
+  assert.deepEqual(r.forbidden, ['secrets/a.txt']);
+  await assert.rejects(filter(['web.config'], { all: '["**/*"]' }, ['"**/web.config"']), /ExcludeList: /);
+});

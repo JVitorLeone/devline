@@ -7,7 +7,7 @@ deleted. Skills apply only decisions with status "valid". -->
 
 - **{{Status}}:** valid | revoked by D-xx ({{date}})
 - **{{Date}}:** {{date}}
-- **{{Origin}}:** PO | QA | dev | {{user}} | assumption pending PO (Q-xx)
+- **{{Origin}}:** PO | QA | dev | {{user}} | assumption pending PO (Q-xx) {{; in a run, add "at a stop of the run (PR n)"}}
 - **{{Quote}}:** "{{the exact words that decided it}}"
 - **{{Decision}}:** {{what is now true}}
 - **{{Revokes}}:** {{D-yy, or none}}

@@ -75,6 +75,6 @@ Suggested next step by phase:
 | `qa` | `/devline:qa-divergences <document>` when QA reports; `--respond` when the fixes are done |
 
 Also flag: blocking Q-xx still open, decisions newer than the plan approval (re-plan needed, except the
-ones taken at a stop of a run), plan tasks still pending, and a `validation.md` older than the last commit.
+ones whose origin says "at a stop of the run"), plan tasks still pending, and a `validation.md` older than the last commit.
 
 Do not run the next skill on your own: suggest it and wait (the one exception is "continue", above).

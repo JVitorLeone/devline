@@ -62,7 +62,7 @@ History, and say which test rows were not deleted.
 
 1. `spec.md` and `plan.md` exist with status `approved`. If either is a draft, or decisions after the
    approval change them (`decisions.md` dates vs. the gate date), stop: re-plan with
-   `/devline:spec-plan`. A decision taken at a stop of a run does not count.
+   `/devline:spec-plan`. A decision whose origin says "at a stop of the run" does not count.
 2. There is a `run` block: continue it from `run.step` (section 8, "Resuming"). With `T-xx` or `--next`,
    do only that, outside the run.
 3. No `run` block and no task named: offer the run, once per PR of the plan. Without
@@ -94,8 +94,8 @@ PR: run the plan's test command and filter **before any change** and record pass
 SHA and the filter. Zero tests is accepted here. Pre-existing failures are recorded as such, so they are
 not blamed on this work later.
 
-`commands.test_writes` empty or missing: ask what the tests write before running them for the first time,
-and offer to save the answer.
+`commands.test_writes` empty or missing, and neither the plan nor `run.covers` says it: ask what the tests
+write before running them for the first time, and offer to save the answer.
 
 ## 4. Each task
 
@@ -133,7 +133,8 @@ becomes a decision (`/devline:decisions`) and, if it changes the plan, a plan up
 - Without a run: only when the user says to commit, showing the files and the message first. Push needs
   another yes.
 - In a run: one commit per task and one per set of fixes, without asking.
-- Always: stage each file by name. Nothing outside the task, local-only or built. Message per
+- Always: `git add <files>` by name, then `git commit -m <message> -- <files>`, so that a file the user had
+  already staged stays out. Nothing outside the task, local-only or built. Message per
   `conventions.commit`, in `conventions.language`, referring to the work item. No AI attribution when
   `conventions.ai_attribution: forbidden`.
 
@@ -153,15 +154,15 @@ run goes on in the same turn. Only a limit, or step 7, ends the turn.
 1. **Start.** `git fetch`; check the base and that the previous PR of the plan is merged. Create the
    branch from `origin/<base>`, or switch to it. Compare the files already changed with the plan: those of
    a task `done (uncommitted)` → commit them first; one the plan also changes → ask whether it goes in the
-   commit, the user takes it out, or the task is dropped; the rest → `run.never_commit`. Then the baseline.
-2. **Tasks**: section 4 for each task of `run.tasks`, then its commit.
+   commit, the user takes it out, or the task is dropped; the rest → `run.never_commit`. Then the baseline, also in `run.baseline`.
+2. **Tasks**: section 4 for each task of `run.tasks`, then its commit; put its SHA in the task status.
 3. **Validation**: `/devline:validate --no-e2e`.
 4. **UI, static**, if a view changed: `/devline:ui-check --static`.
 5. **Review**: `/devline:pr-review --target <base>`.
 6. **Fixes.** A confirmed error must be fixed; a difference from the original spec is an error. A warning
    only if it is simple and in files of this PR's tasks; the others go to the PR. A wrong finding is
    refused with evidence from the code, stays in the report and in the summary. One round = the fixes, one
-   commit, and the new check. If the user says to continue after the last round, there is one more.
+   commit, and the new check; count it in `run.rounds` when it begins. If the user says to continue after the last round, there is one more.
 7. **Single stop**, if this PR needs a login, test rows, an action that saves or a manual check: open the
    app at the login screen and ask for everything together. What is granted goes to `run.covers`; "open
    without it" goes to `run.waived` and to the PR's risks.
@@ -180,7 +181,8 @@ changed; the screen check repeats the screens affected. A manual check affected 
 "not redone after the fix".
 
 **Resuming in a new session.** Say in one line what is authorized. If a question was waiting, ask it again
-and wait. Do not create the branch or measure the baseline again. A changed file outside
+and wait. With `step: start`, do step 1 in full; after that step, do not create the branch or
+measure the baseline again. A changed file outside
 `run.never_commit`: of a task done and not committed → commit; of the task in progress → continue; of none
 → `run.never_commit`.
 

@@ -2,9 +2,10 @@
 // Paste the whole file as one expression into the browser's JavaScript tool. It returns a JSON-able
 // object and changes nothing on the page (no clicks, no typing, no style changes).
 //
-// The result never has typed values, options of a list, or text of table cells: fields show up by id,
-// name or placeholder, and the address comes without query or hash. Labels, buttons, column headers and
-// messages keep their text. A screenshot and the page's accessibility tree still show the real data.
+// The result never has typed values, options of a list, row headers, or text and links of table cells:
+// fields show up by id, name or placeholder, and the address comes without query or hash. Labels, buttons
+// (also inside a cell), column headers and messages keep their text. A selection component without a role
+// is not recognized. A screenshot and the page's accessibility tree still show the real data.
 //
 // Options: set window.__devlineOpts before running, e.g.
 //   window.__devlineOpts = { root: '#main', frame: 'iframe.modal', tolerance: 2, scale: [4, 8, 12, 16, 24, 32] }
@@ -37,7 +38,8 @@
   const box = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
   // Private: the closest of these two groups is one that holds data (a label inside a cell is not private).
   const buttonInput = 'input[type=button], input[type=submit], input[type=reset]';
-  const dataSel = 'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=combobox], [role=listbox], td, [role=gridcell], [role=cell]';
+  const dataSel = 'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=combobox], [role=listbox], [aria-haspopup=listbox], '
+    + 'td, [role=gridcell], [role=cell], th[scope=row], [role=rowheader], :is(td, th[scope=row], [role=gridcell], [role=cell], [role=rowheader]) a';
   const textSel = 'button, [role=button], label, legend, th, ' + buttonInput;
   const isPrivate = (el) => { const e = el.closest(dataSel + ', ' + textSel); return !!e && e.matches(dataSel) && !e.matches(buttonInput); };
   const publicText = (el) => {

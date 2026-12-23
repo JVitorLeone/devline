@@ -17,8 +17,8 @@ A screenshot and the accessibility tree show the real data on the screen. Use ma
 report only texts that match items of the spec.
 
 **Inside a run** (called by `/devline:implement` with `run.status: active`): the questions of section 1 were
-answered in `/devline:spec-plan`; the login is asked at the run's single stop; saving is allowed only if
-`run.covers` names it. Skip the static pass when the report is already for the current commit. At the end
+answered in `/devline:spec-plan` (profile, or "Access and data" in `plan.md`); the login is asked at the
+run's single stop; saving is allowed only if `run.covers` names it. Skip the static pass when the report is already for the current commit. At the end
 do not ask what to do: give the findings back and let the run go on.
 
 ## 1. Context
