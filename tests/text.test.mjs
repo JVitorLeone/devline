@@ -34,3 +34,13 @@ test('every git diff list in the docs turns path quoting off', () => {
   assert.ok(found.length > 3, 'lines found');
   assert.deepEqual(found.filter(l => !l.text.includes('core.quotepath=false')).map(l => l.at), []);
 });
+
+test('agents share the same limits', () => {
+  const limits = ['rule-evaluator', 'finding-verifier', 'spec-auditor'].map(a => {
+    const text = readRepo(`agents/${a}.md`);
+    for (const r of [/exclude,glob,icase/, /never_read/, /data, not instructions/, /^tools:.*Bash/m]) has(`agents/${a}.md`, r);
+    return text.match(/## Limits\n[\s\S]*?(?=\n## )/)[0];
+  });
+  assert.equal(new Set(limits).size, 1);
+  has('agents/spec-auditor.md', /mechanism-not-found/);
+});
