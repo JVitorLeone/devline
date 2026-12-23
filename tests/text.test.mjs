@@ -94,3 +94,17 @@ test('reviews protect forbidden files and know the run', () => {
   has('skills/pr-review/SKILL.md', /nameOnly/);
   has('skills/pr-review/SKILL.md', /\*\*Inside a run\*\*/);
 });
+
+test('version and notes', () => {
+  has('.claude-plugin/plugin.json', /"version": "0\.4\.0"/);
+  has('CHANGELOG.md', /^## 0\.4\.0/m);
+  has('CHANGELOG.md', /mutation_checks: true/);
+  not('README.md', /have not run on a real work item/);
+});
+
+test('status and setup know the new fields', () => {
+  has('skills/status/SKILL.md', /`run`/);
+  not('skills/status/SKILL.md', /`review`/);
+  has('skills/setup/SKILL.md', /test_writes/);
+  has('skills/setup/SKILL.md', /tracker_lookup/);
+});

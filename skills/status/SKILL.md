@@ -1,6 +1,6 @@
 ---
 name: status
-description: Shows where a work item (SMS, ticket, issue) stands and what the next devline step is, by reading the work item folder in Obsidian; with no argument, uses the current branch's work item or lists the repository's open work items. Also creates the work item folder when it does not exist yet. Use when the user asks "where did I stop", "status of the SMS", "what's next", or starts working on a work item.
+description: Shows where a work item (ticket, issue) stands and what the next devline step is, by reading the work item folder in Obsidian; with no argument, uses the current branch's work item or lists the repository's open work items. Also creates the work item folder when it does not exist yet. Use when the user asks "where did I stop", "status of ABC123", "what's next", or starts working on a work item.
 argument-hint: "[work item id | --all]"
 ---
 
@@ -28,8 +28,9 @@ Answer in the user's `language`.
 
 ## 3. Build the picture
 
-Read `state.md` and list what exists in the folder. Complete it with the real state, which may have
-moved outside devline:
+Read `state.md` and list what exists in the folder. A `run` block means a run of `/devline:implement` is on:
+note its step, whether it is waiting for an answer, and the test rows in `run.test_data` not deleted yet.
+Complete it with the real state, which may have moved outside devline:
 
 - `git status -sb` and `git log --oneline -5` of the work item's branch (only if it is the current
   branch; do not switch branches).
@@ -38,20 +39,25 @@ moved outside devline:
   (`references/platforms.md`). Read only.
 
 If the real state differs from `state.md` (PR merged, new commits, different branch), say so and offer
-to update `state.md`.
+to update `state.md`. With every PR of the plan merged and nothing pending (tasks, gaps, blocking questions,
+QA divergences), offer to set phase `done`.
 
 ## 4. Answer
 
 Short format:
 
 ```
-SMS2635739 - BPA file · phase: review · updated 2026-12-07
-Branch features/SMS2635739 (2 ahead of origin/Inovacao-Faturamento, clean)
-PR 10393: active · 4 active threads · 1 approval
+ABC123 - Export file · phase: pr · updated 2026-12-07
+Branch features/ABC123 (2 ahead of origin/main, clean)
+PR 123: active · 4 active threads · 1 approval
+Run: PR 1, step review, waiting for: <question>       (only with a `run` block)
 
 Now: <"Now" line from state.md>
 Next step: <first open item in "Next steps", or what the phase suggests>
 ```
+
+With a `run` block, the next step is to answer the open question, or "continue" (`/devline:implement`). If
+the user already said to continue, invoke it.
 
 Suggested next step by phase:
 
@@ -61,14 +67,14 @@ Suggested next step by phase:
 | `analysis` | finish `/devline:spec-analyze`; send the questions in `po-questions.md` |
 | `waiting-po` | `/devline:decisions "<answer>"` when the PO answers; or `/devline:spec-plan` going ahead on assumptions |
 | `spec-plan` | `/devline:spec-plan` (draft or re-plan), then approve |
-| `implementation` | `/devline:implement --next` (only after the user says to start); all tasks done → `/devline:validate` |
+| `implementation` | `/devline:implement` (offers the run up to the PR), or `--next` for one task; only after the user says to start; all tasks done → `/devline:validate` |
 | `validation` | `/devline:validate`; screens → `/devline:ui-check`; ready → `/devline:pr-review` (local), then `/devline:pr-open` |
-| `pr` / `review` with active threads | `/devline:pr-fix <pr>` |
-| `review` without active threads | `/devline:pr-fix <pr> --check` or wait for reviewers |
+| `pr` with active threads | `/devline:pr-fix <pr>` |
+| `pr` without active threads | `/devline:pr-fix <pr> --check` or wait for reviewers |
 | `fixes` | `/devline:implement` for the fix tasks, then reply (`/devline:pr-fix` or `/devline:qa-divergences --respond`) |
 | `qa` | `/devline:qa-divergences <document>` when QA reports; `--respond` when the fixes are done |
 
-Also flag: blocking Q-xx still open, decisions newer than the plan approval (re-plan needed), plan tasks
-still pending, and a `validation.md` older than the last commit.
+Also flag: blocking Q-xx still open, decisions newer than the plan approval (re-plan needed, except the
+ones taken at a stop of a run), plan tasks still pending, and a `validation.md` older than the last commit.
 
-Do not run the next skill on your own: suggest it and wait.
+Do not run the next skill on your own: suggest it and wait (the one exception is "continue", above).
