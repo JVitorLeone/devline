@@ -72,7 +72,8 @@ silently.
 ## 8. Secrets and forbidden commands
 
 - Files in the profile's `never_read` are not opened, not even to look. Stash and diff them only with
-  `--stat`/names, never content.
+  `--stat`/names, never content. `git diff`, `git show <commit>` and `git log -p` without file names print
+  them too: list the names first, then ask for each file that may be read. In `git grep`, exclude them.
 - Commands in `forbidden_commands` do not run, not even with verbal authorization.
 - Credentials (PAT, token) come from environment variables; never print them, write them to a file or
   put them in a URL.

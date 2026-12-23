@@ -21,7 +21,8 @@ After a compaction or in a new session, read `state.md` and `plan.md` again befo
 - The authorization covers what the question listed under "I will", plus what the user granted at a stop
   (`run.covers`), for one PR. Nothing else.
 - Never: merge, `git push --force`, `git add -A`, `git add .`, `git commit -a`, `git stash`, or a branch
-  switch after the start. Never stage a file listed in `run.never_commit`.
+  switch after the start. Never stage a file listed in `run.never_commit`. Never print a
+  `security.never_read` file: `git diff`, `git show <commit>` or `git log -p` without file names do.
 - A file belongs to a task when the plan names it, or when it is the test of, is generated from, or only
   registers (project file, index) a file the plan names.
 
@@ -105,7 +106,7 @@ and offer to save the answer.
 3. **Test first**: write the test the plan names; run it and **see it fail for the right reason**. A test
    that passes before the change proves nothing: fix the test. Follow `superpowers:test-driven-development`
    (principle 12) for the red-green cycle; the test to write is still the one in the plan.
-4. Implement the change. Respect `security.never_read` (never open), `security.forbidden_commands`
+4. Implement the change. Respect `security.never_read` (never open or diff), `security.forbidden_commands`
    (never run), and the repository rules listed in `spec.md`.
 5. Run build (`commands.build`) and the task's verification. Then the area's tests
    (`commands.test` + `test_filter`). Report passed/failed/**skipped**; skips above the baseline

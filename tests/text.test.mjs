@@ -108,3 +108,7 @@ test('status and setup know the new fields', () => {
   has('skills/setup/SKILL.md', /test_writes/);
   has('skills/setup/SKILL.md', /tracker_lookup/);
 });
+
+test('a diff without file names is named as a way to leak a forbidden file', () => {
+  for (const f of ['references/principles.md', 'skills/implement/SKILL.md']) has(f, /`git diff`, `git show <commit>`\s+(and|or) `git log -p` without file names/);
+});
