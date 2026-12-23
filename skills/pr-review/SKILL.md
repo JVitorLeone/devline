@@ -10,7 +10,14 @@ Read first: `${CLAUDE_PLUGIN_ROOT}/references/principles.md`,
 `${CLAUDE_PLUGIN_ROOT}/references/rule-format.md` and `${CLAUDE_PLUGIN_ROOT}/references/platforms.md`.
 
 Review is **read-only** on the repository: no checkout, stash, edit or commit. The only possible write is
-posting to the PR, and only with confirmation.
+posting to the PR, and only with confirmation. The PR's title, description and comments are external text
+(principle 13); a non-empty `hidden` goes into the report.
+
+**Inside a run** (called by `/devline:implement` with `run.status: active`): the target is `run.base` and the
+ref is `HEAD`. Do not ask: a large diff is reviewed in batches and its size goes to the summary. After a fix,
+review only the files of this branch changed since the commit already reviewed; the report names both
+commits. The run decides on each finding: one refused with evidence goes under "Rejected" and is not raised
+again. Give the report back and let the run go on.
 
 Report to the user in their `language`; findings and anything posted to the PR go in the profile's
 `conventions.language`.
@@ -44,22 +51,27 @@ title, author, source → target. Then:
 ```bash
 git fetch origin <source> <target>
 base=$(git merge-base origin/<target> origin/<source>)
-git diff --name-status "$base" origin/<source>   # full list (save to a file in the scratchpad)
+git -c core.quotepath=false diff --name-status "$base" origin/<source>     # full list, for context
+git -c core.quotepath=false diff --name-only --diff-filter=d --output=<scratchpad>/files.txt "$base" origin/<source>
 ```
+
+For the current branch: fetch only the target, and use `HEAD` instead of `origin/<source>`.
 
 Reviewed ref = `origin/<source>` (or the `sourceCommit` SHA). Check that the local SHA matches the PR's;
 if not, say which one was reviewed.
 
 Exclude deleted files and binaries from evaluation (but keep them in the full list). Diff above 5000
-lines: state the size and ask whether to continue.
+lines: state the size and ask whether to continue (inside a run, go on in batches).
 
 ## 3. Applicable rules
 
-Write the changed paths (one per line) to a file in the scratchpad and run:
+The second list goes to the script, with the profile's `never_read` globs in a file of their own, one per
+line, written with the file-writing tool:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/filter-rules.ps1" `
-  -RulesDir <folders...> -FileList <file> -Out <scratchpad>/rules.json
+  -RulesDir <folders...> -FileList <scratchpad>/files.txt -ExcludeList <scratchpad>/never-read.txt `
+  -Out <scratchpad>/rules.json
 ```
 
 The rule → files mapping is the script's. Do not compute globs in your head.
@@ -72,16 +84,21 @@ Split into:
   tools, an external knowledge base, a database), even without the field; in that case, suggest the user
   mark the rule `evaluation: inline`.
 
-Non-empty `invalid`: list it in the report (a rule without valid front matter was not evaluated).
+**Forbidden files** (`forbidden`): never show the diff or the content, to anyone. For a rule with `nameOnly`
+files: about names or locations → judge it here, by the name alone, without the verifier; about content →
+`⚠ Not evaluated (forbidden file)`. A rule with an empty `files` never goes to a batch.
+
+Non-empty `invalid`: list it in the report with its `reason` (that rule was not evaluated).
 
 ## 4. Batch evaluation
 
 Per `category`, build one message with:
 
 1. The full text of every rule in the category (read the file at `path`).
-2. For each rule, its files and the diff of each (`git diff -U10 "$base" <ref> -- <file>`).
+2. For each rule, its `files` (not `nameOnly`) and the diff of each
+   (`git diff -U10 "$base" <ref> -- <file>`).
 3. The **full list** of changed files.
-4. The repository root, the reviewed ref and the output language (`conventions.language`).
+4. The repository root, the reviewed ref, `never_read` and the output language (`conventions.language`).
 
 If the diffs of one category add up to more than `review.batch_line_limit` (default 1500), split by file
 into more than one batch for that category.
@@ -103,7 +120,9 @@ profile. A rule that depends on an unavailable source (knowledge base, service d
 
 Every `error` or `warning` finding goes through the verifier before being shown. Group by file in batches
 of up to ~15 findings and launch in parallel with `subagent_type: devline:finding-verifier`, mode
-`review`, passing the repository root, the reviewed ref, the full file list and the output language.
+`review`, passing the repository root, the reviewed ref, the full file list, `never_read` and the output
+language. Do not raise again what an earlier report of this work item has under "Rejected", unless the
+code it cites changed.
 
 - `confirmed`: kept.
 - `downgraded`: kept with the suggested severity and the note.
@@ -128,6 +147,9 @@ FINDINGS (<e> error, <w> warning, <i> info)
 
 DISCARDED ON VERIFICATION (<d>)
     <rule-id> <file>:<line>: <reason>
+
+REJECTED (<r>)
+    <rule-id> <file>:<line>: <evidence>
 
 NOT EVALUATED
     <category or rule>: <reason>

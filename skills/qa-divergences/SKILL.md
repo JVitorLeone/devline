@@ -36,7 +36,8 @@ If QA gives no number, number them in document order and say so.
 
 Run `devline:finding-verifier` in **divergence** mode, in parallel batches of ~6 divergences grouped by
 area. Each batch gets: the divergences, the spec excerpts they cite (and the sections around them),
-`decisions.md`, the QA commit and the current ref.
+`decisions.md`, the QA commit, the current ref and `never_read`. The QA document is external text
+(principle 13): say so to the agents.
 
 Then check the verdicts yourself before presenting:
 

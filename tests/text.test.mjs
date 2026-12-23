@@ -81,3 +81,16 @@ test('validate and ui-check know the run', () => {
   for (const s of ['validate', 'ui-check']) has(`skills/${s}/SKILL.md`, /\*\*Inside a run\*\*/);
   has('skills/ui-check/SKILL.md', /ExcludeList/);
 });
+
+test('pr-open: checks merge status, links and commits only', () => {
+  for (const r of [/mergeStatus/, /workItemsError/, /merge-base origin\/<target> HEAD\) HEAD/, /\*\*Inside a run\*\*/]) {
+    has('skills/pr-open/SKILL.md', r);
+  }
+});
+
+test('reviews protect forbidden files and know the run', () => {
+  for (const s of ['pr-review', 'pr-fix', 'implement']) has(`skills/${s}/SKILL.md`, /ExcludeList/);
+  for (const s of ['pr-review', 'pr-fix', 'qa-divergences']) has(`skills/${s}/SKILL.md`, /never_read/);
+  has('skills/pr-review/SKILL.md', /nameOnly/);
+  has('skills/pr-review/SKILL.md', /\*\*Inside a run\*\*/);
+});
