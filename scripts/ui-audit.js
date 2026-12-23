@@ -2,6 +2,10 @@
 // Paste the whole file as one expression into the browser's JavaScript tool. It returns a JSON-able
 // object and changes nothing on the page (no clicks, no typing, no style changes).
 //
+// The result never has typed values, options of a list, or text of table cells: fields show up by id,
+// name or placeholder, and the address comes without query or hash. Labels, buttons, column headers and
+// messages keep their text. A screenshot and the page's accessibility tree still show the real data.
+//
 // Options: set window.__devlineOpts before running, e.g.
 //   window.__devlineOpts = { root: '#main', frame: 'iframe.modal', tolerance: 2, scale: [4, 8, 12, 16, 24, 32] }
 //   root       CSS selector of the area to audit (default: body)
@@ -12,7 +16,8 @@
 //   keyPattern regex source for untranslated resource keys shown as text
 //   maxItems   cap for every list in the result (default 40)
 (() => {
-  const o = Object.assign({ root: 'body', frame: null, tolerance: 2, nearMiss: 6, scale: [], keyPattern: '^[A-Z][A-Z0-9]*(_[A-Z0-9]+){2,}$', maxItems: 40 }, window.__devlineOpts || {});
+  const o = Object.assign({ root: 'body', frame: null, tolerance: 2, nearMiss: 6, scale: [], keyPattern: '^[A-Z][A-Z0-9]*(_[A-Z0-9]+){2,}$', maxItems: 40 },
+    Object.fromEntries(Object.entries(window.__devlineOpts || {}).filter(([, v]) => v !== undefined && v !== null && v !== '')));
   let doc = document;
   if (o.frame) {
     const f = document.querySelector(o.frame);
@@ -30,12 +35,26 @@
     return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity || '1') > 0;
   };
   const box = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
+  // Private: the closest of these two groups is one that holds data (a label inside a cell is not private).
+  const buttonInput = 'input[type=button], input[type=submit], input[type=reset]';
+  const dataSel = 'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=combobox], [role=listbox], td, [role=gridcell], [role=cell]';
+  const textSel = 'button, [role=button], label, legend, th, ' + buttonInput;
+  const isPrivate = (el) => { const e = el.closest(dataSel + ', ' + textSel); return !!e && e.matches(dataSel) && !e.matches(buttonInput); };
+  const publicText = (el) => {
+    const w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let s = ''; let x;
+    while ((x = w.nextNode())) { if (visible(x.parentElement) && !isPrivate(x.parentElement)) s += x.textContent; }
+    return s;
+  };
   const name = (el) => {
     let s = el.tagName.toLowerCase();
     if (el.id) s += '#' + el.id;
     else if (el.getAttribute('name')) s += '[name=' + el.getAttribute('name') + ']';
     else if (typeof el.className === 'string' && el.className.trim()) s += '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.');
-    const t = (el.innerText || el.value || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ');
+    let t = '';
+    if (el.matches(buttonInput)) t = el.value;
+    else if (el.matches('button, [role=button], a, label, legend, th') && !isPrivate(el)) t = publicText(el);
+    t = (t || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ');
     if (t) s += ' "' + t.slice(0, 30) + '"';
     return s;
   };
@@ -151,14 +170,14 @@
     const t = n.textContent.trim().replace(/\s+/g, ' ');
     if (!t || seen[t] || !n.parentElement || !visible(n.parentElement)) continue;
     const tag = n.parentElement.tagName;
-    if (tag === 'SCRIPT' || tag === 'STYLE') continue;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || isPrivate(n.parentElement)) continue;
     seen[t] = true; texts.push(t);
   }
-  controls.forEach((el) => { const t = (el.getAttribute('placeholder') || el.getAttribute('title') || '').trim(); if (t && !seen[t]) { seen[t] = true; texts.push(t); } });
+  controls.forEach((el) => { const t = (el.getAttribute('placeholder') || (!isPrivate(el) && el.getAttribute('title')) || '').trim(); if (t && !seen[t]) { seen[t] = true; texts.push(t); } });
   const rawKeys = texts.filter((t) => keyRx.test(t));
 
   return {
-    url: doc.location.href,
+    url: doc.location.origin + doc.location.pathname,
     viewport: { w: win.innerWidth, h: win.innerHeight, dpr: win.devicePixelRatio },
     counts: { controls: controls.length, fields: fields.length, labels: labels.length, texts: texts.length },
     nearMissAlignment: cap(nearMissAlignment),
