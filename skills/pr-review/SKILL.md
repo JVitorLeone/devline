@@ -158,8 +158,8 @@ NOT EVALUATED
 Order: severity, file, line. Continuous numbering (used to choose what to post). Labels in the user's
 `language`.
 
-If there is a work item, save the report to `reviews/<date>-<pr or branch>.md` (include the reviewed
-SHA) and record it in `state.md` (History and, if there is an `error`, an item in Next steps).
+If there is a work item, save the report to `reviews/<date>-<pr or branch>-<short sha>.md` (the
+reviewed commit; `/` in a branch name becomes `-`) and record it in `state.md` (History and, if there is an `error`, an item in Next steps).
 
 ## 8. Posting (PR mode only)
 

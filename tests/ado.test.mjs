@@ -115,3 +115,17 @@ test('workitem-find: a quote in the text is escaped', async () => {
   const m = await ado(find, '-Action', 'workitem-find', '-Text', "O'Brien");
   assert.ok(m.calls[0].body.query.includes("'O''Brien'"), m.calls[0].body.query);
 });
+
+test('workitem-find: a longer number is not the same item', async () => {
+  const titles = ['ABC1234 Other', 'ABC123 Sample', '9123 Other', 'Fix 123'];
+  const answer = url => url.includes('/wiql') ? { workItems: titles.map((_, i) => ({ id: i + 1 })) }
+    : { value: titles.map((t, i) => ({ id: i + 1, fields: { 'System.Title': t } })) };
+  const { json } = await ado(answer, '-Action', 'workitem-find', '-Text', '123');
+  assert.deepEqual(json.items.map(i => i.title), ['ABC123 Sample', 'Fix 123']);
+  assert.equal(json.total, 2);
+});
+
+test('a token inside the remote address is not printed in the error', async () => {
+  const run = powershell(join(root, 'scripts/ado.ps1'), ['-Action', 'url', '-RemoteUrl', 'https://user:SECRET-token@example.invalid/a/b']);
+  await assert.rejects(run, e => /not an Azure DevOps URL: https:\/\/example/.test(e.message) && !/SECRET-token/.test(e.message));
+});

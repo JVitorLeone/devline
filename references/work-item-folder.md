@@ -101,7 +101,7 @@ updated: 2026-12-08
 - [ ] ...
 
 ## History
-- 2026-12-08 · pr-review · 7 findings, 2 discarded on verification (reviews/2026-12-08-pr-123.md)
+- 2026-12-08 · pr-review · 7 findings, 2 discarded on verification (reviews/2026-12-08-pr-123-abc1234.md)
 ```
 
 `implement` writes the phase `implementation` when it starts; `status` writes `done`, after the user

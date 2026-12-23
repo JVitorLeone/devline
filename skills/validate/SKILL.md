@@ -30,8 +30,8 @@ changed; the others stay valid, and `validation.md` names both commits.
 ## 2. Tests
 
 Run `commands.build`, then `commands.test` with the area's filter. The whole suite only when the user asks.
-`commands.test_writes` empty or missing: ask what the tests write before running them. Record passed /
-failed / **skipped** with the SHA and compare with the baseline:
+`commands.test_writes` empty or missing, and neither the plan nor `run.covers` says it: ask what the tests
+write before running them. Record passed / failed / **skipped** with the SHA and compare with the baseline:
 
 - new failures: list them and say whether the cause is related to the change; a failure that already
   existed in the baseline is marked pre-existing;

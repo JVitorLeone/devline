@@ -96,7 +96,7 @@ function Get-AdoInfo([string]$remote) {
         $org = $matches[1]; $proj = $matches[2]; $repo = $matches[3]
     }
     else {
-        throw "Remote is not an Azure DevOps URL: $remote"
+        throw "Remote is not an Azure DevOps URL: $($remote -replace '//[^/]*@', '//')"
     }
     $repo = $repo -replace '\.git$', ''
     $org = [uri]::UnescapeDataString($org)
@@ -318,7 +318,9 @@ switch ($Action) {
         $items = @()
         if ($ids.Count -gt 0) {
             $w = Invoke-Ado 'GET' "$($info.projectApi)/wit/workitems?ids=$($ids -join ',')&fields=System.Id,System.WorkItemType,System.Title,System.State&$apiVersion" $null
-            $items = @($w.value | Where-Object { $_ } | ForEach-Object {
+            # CONTAINS also finds 123 inside 1234: keep only the titles where no digit touches the text.
+            $whole = '(?<!\d)' + [regex]::Escape($Text) + '(?!\d)'
+            $items = @($w.value | Where-Object { $_ -and $_.fields.'System.Title' -match $whole } | ForEach-Object {
                     [pscustomobject]@{ id = $_.id; type = $_.fields.'System.WorkItemType'; title = $_.fields.'System.Title'; state = $_.fields.'System.State' }
                 })
         }

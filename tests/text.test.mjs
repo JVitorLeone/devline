@@ -136,3 +136,24 @@ test('the run writes what a compaction would lose', () => {
   has('skills/implement/SKILL.md', /`run\.rounds`/);
   has('skills/implement/SKILL.md', /put its SHA in the task status/);
 });
+
+test('the run is offered only without arguments, and once when declined', () => {
+  has('skills/implement/SKILL.md', /called without `T-xx`, `--next` or `--all`/);
+  has('skills/implement/SKILL.md', /run declined for PR n/);
+});
+
+test('the check against the original is recorded in every approval', () => {
+  has('skills/spec-plan/SKILL.md', /\*\*Approve only\*\*: approve both files, add the gate `spec and plan` \(quote, `source_check`\)/);
+  has('skills/spec-plan/SKILL.md', /write the result in its gate/);
+});
+
+test('reports carry the commit in the name and in the tables', () => {
+  has('skills/pr-review/SKILL.md', /reviews\/<date>-<pr or branch>-<short sha>\.md/);
+  for (const f of ['skills/ui-check/SKILL.md', 'skills/pr-open/SKILL.md']) has(f, /reviews\/ui-<date>-<short sha>\.md/);
+  has('templates/work-item/validation.md', /\{\{Item\}\} \| Ref \|/);
+  has('templates/work-item/validation.md', /\{\{Scenario\}\} \| Ref \|/);
+});
+
+test('every text on test_writes knows that a run may already have the answer', () => {
+  for (const f of ['skills/validate/SKILL.md', 'references/repo-profile.md']) has(f, /neither the plan nor\s+(# )?`?run\.covers`? says it/);
+});

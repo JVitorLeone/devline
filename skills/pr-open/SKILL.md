@@ -42,7 +42,7 @@ Run everything and show a single table (✅ / ⚠️ / ❌). ❌ items block unt
 | Local review | report in the work item's `reviews/` for the current SHA | no review: offer `/devline:pr-review` now; confirmed open `error` (❌) |
 | Tests | evidence in `validation.md` for the current SHA | none: offer to run `commands.test` (⚠️) |
 | Audit | audit table in `validation.md` for the current SHA, or for an earlier one plus the items whose files changed since | none: offer `/devline:validate --only audit` (⚠️); an open `partial` or `not-met` (❌) |
-| Screen check | only if a view changed: `reviews/ui-<date>.md` for the current SHA, or for an earlier one plus the screens changed since | none: offer `/devline:ui-check` (⚠️); an open `error` (❌) |
+| Screen check | only if a view changed: `reviews/ui-<date>-<short sha>.md` for the current SHA, or for an earlier one plus the screens changed since | none: offer `/devline:ui-check` (⚠️); an open `error` (❌) |
 
 Fixes that rewrite history (changing a pushed commit message, removing a file from an old commit) need a
 force push: only propose them, explaining the impact.

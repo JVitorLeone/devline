@@ -65,10 +65,12 @@ History, and say which test rows were not deleted.
    `/devline:spec-plan`. A decision whose origin says "at a stop of the run" does not count.
 2. There is a `run` block: continue it from `run.step` (section 8, "Resuming"). With `T-xx` or `--next`,
    do only that, outside the run.
-3. No `run` block and no task named: offer the run, once per PR of the plan. Without
+3. No `run` block, and called without `T-xx`, `--next` or `--all`: offer the run, unless History has "run
+   declined for PR n" for this PR and the user is not asking for it now. Without
    `source_check: clean`, do the check of `/devline:spec-plan` section 4 first. Ask the question of its
    section 5 with the options "Go to the PR" and "Only the next task". "Go to the PR": add the gate
-   `run-to-pr`, create the `run` block as described there and go to section 8.
+   `run-to-pr`, create the `run` block as described there and go to section 8. "Only the next task": add
+   "run declined for PR n" to History and do the next task (that answer is the start).
 4. Otherwise the user said, in this conversation, to **start implementing** (or to continue). Approval of
    the plan is not that. "Don't start yet" holds until lifted. Record the start as a gate, quoting.
 5. Scope: `T-xx` (that task), `--next` (first pending task whose dependencies are done, default), `--all`

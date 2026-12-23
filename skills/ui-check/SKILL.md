@@ -76,7 +76,7 @@ suggest `--learn`.
 
 ## 4. Report
 
-Save to the work item's `reviews/ui-<date>.md`, with the SHA (or show only, without a work item):
+Save to the work item's `reviews/ui-<date>-<short sha>.md` (or show only, without a work item):
 
 ```
 UI check · <screen> · <viewport(s)> · ref <branch>@<sha>

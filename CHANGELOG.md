@@ -26,6 +26,7 @@ Fixed:
 - `ado.ps1 active-prs`: empty list, single item and more than 200 PRs.
 - One malformed rule glob stopped the whole filter.
 - Reverting a mutation could erase uncommitted work.
+- `ado.ps1`: an error could print a token kept inside the remote address.
 
 Check when updating:
 

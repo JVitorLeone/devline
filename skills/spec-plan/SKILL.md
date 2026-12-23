@@ -76,7 +76,7 @@ while any of them is left.
 
 The result holds after a task changes status and after a change approved at a stop of a run. A re-plan needs
 a new check. A plan already approved without `source_check` (older versions) goes through this check before
-a run is offered; its approval stays valid.
+a run is offered: write the result in its gate; the approval stays valid.
 
 ## 5. Present and approve
 
@@ -124,7 +124,8 @@ I will stop once to ask for: <login>, <n test rows, deleted at the end>,
   `tracker_id` if it differs from the work item number; create the `run` block (`work-item-folder.md`) with
   `status: active`, `pr`, `tasks`, `branch`, `base`, `covers` = what the question named, `step: start`.
   Then invoke `/devline:implement` with the Skill tool, in this same turn.
-- **Approve only**: approve both files, add the gate `spec and plan` and stop. Starting is another yes.
+- **Approve only**: approve both files, add the gate `spec and plan` (quote, `source_check`) and
+  stop. Starting is another yes.
 - **Adjust**: apply and present again. **Adjusting is not approving.**
 
 `/devline:implement` uses this same question when a run is asked for later, for the next PR of the plan, for

@@ -73,7 +73,8 @@ commands:
   test: "..."                             # default suite; accepts {filter}
   test_filter: "..."                      # how to filter by area/class, if different
   test_writes: ""                         # what the tests write and where, and whether others share it;
-                                          # "none" = nothing; empty or missing = unknown, the skill asks
+                                          # "none" = nothing; empty or missing = unknown: the skill asks when
+                                          # neither the plan nor run.covers says it
   notes: "without VPN, database tests are reported as skipped"
   warn_on_skipped: true                   # unexpected skips invalidate the result
 

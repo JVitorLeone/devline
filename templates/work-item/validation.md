@@ -16,15 +16,15 @@
 
 ## {{Adherence to the original spec}}
 
-| {{Item}} | {{Verdict}} | {{Evidence}} | {{Test}} |
-|---|---|---|---|
-| RN-01 | met / partial / not-met / changed-by-decision (D-xx) / not-applicable / unverifiable / planned for PR n / completed in PR n | `file:line` | `TestName` |
+| {{Item}} | Ref | {{Verdict}} | {{Evidence}} | {{Test}} |
+|---|---|---|---|---|
+| RN-01 | `{{sha}}` | met / partial / not-met / changed-by-decision (D-xx) / not-applicable / unverifiable / planned for PR n / completed in PR n | `file:line` | `TestName` |
 
 ## {{Functional (E2E)}}
 
-| {{Scenario}} | {{Result}} | {{Evidence}} |
-|---|---|---|
-| {{BDD 03}} | {{ok / failed}} | {{what was observed; database check; screenshot taken in chat}} |
+| {{Scenario}} | Ref | {{Result}} | {{Evidence}} |
+|---|---|---|---|
+| {{BDD 03}} | `{{sha}}` | {{ok / failed}} | {{what was observed; database check; screenshot taken in chat}} |
 
 ## {{Gaps}}
 
