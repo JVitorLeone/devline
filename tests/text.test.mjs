@@ -53,3 +53,20 @@ test('spec-plan asks for the run', () => {
 });
 
 test('decisions accept the answer to a stop', () => has('skills/decisions/SKILL.md', /answer to a stop/));
+
+test('implement: limits come first and survive compaction', () => {
+  const text = readRepo('skills/implement/SKILL.md');
+  assert.ok(text.length < 18000, `size ${text.length}`);
+  assert.ok(text.indexOf('## Run limits') > 0 && text.indexOf('## Run limits') < text.indexOf('## 1.'), 'order');
+});
+
+test('implement: old gates are gone', () => {
+  not('skills/implement/SKILL.md', /Push is a separate gate/);
+  not('skills/implement/SKILL.md', /Commit \(only when told\)/);
+});
+
+test('implement: the run names every step', () => {
+  for (const s of [/validate --no-e2e/, /ui-check --static/, /pr-review/, /validate --only e2e/, /pr-open/]) {
+    has('skills/implement/SKILL.md', s);
+  }
+});
