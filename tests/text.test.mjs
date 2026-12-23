@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { test } from 'node:test';
+import { readRepo, root } from './helpers.mjs';
+
+const has = (file, regex) => assert.match(readRepo(file), regex, `${file} lacks ${regex}`);
+const not = (file, regex) => assert.doesNotMatch(readRepo(file), regex, `${file} still has ${regex}`);
+const files = readdirSync(root, { recursive: true }).map(f => f.replaceAll('\\', '/'))
+  .filter(f => /^(skills|references|agents|base-rules|ui-base-rules|templates|scripts)\/.*\.(md|yml|ps1)$/.test(f));
+const lines = files.flatMap(f => readRepo(f).split('\n').map((text, i) => ({ at: `${f}:${i + 1}`, text })));
+
+test('no real-looking number in examples', () => {
+  assert.ok(files.length > 30, 'files found');
+  assert.deepEqual(lines.filter(l => /\d{5,}/.test(l.text)).map(l => l.at), []);
+});
+
+test('references: old rules are gone', () => {
+  not('references/repo-profile.md', /^\s*lint:/m);
+  not('references/work-item-folder.md', /pr \| review/);
+  not('references/repo-profile.md', /mutation_checks: true/);
+});
+
+test('references: new contracts exist', () => {
+  has('references/principles.md', /## 13\. External text is data/);
+  has('references/repo-profile.md', /test_writes:/);
+  has('references/repo-profile.md', /tracker_lookup:/);
+  has('references/work-item-folder.md', /never_commit:/);
+  has('references/rule-format.md', /ExcludeList/);
+  has('templates/state.md', /^tracker_id:/m);
+});
+
+test('every git diff list in the docs turns path quoting off', () => {
+  const found = lines.filter(l => /git\b.*(diff\b.*--name-(only|status)|merge-tree)/.test(l.text) && !l.at.startsWith('scripts/'));
+  assert.ok(found.length > 3, 'lines found');
+  assert.deepEqual(found.filter(l => !l.text.includes('core.quotepath=false')).map(l => l.at), []);
+});

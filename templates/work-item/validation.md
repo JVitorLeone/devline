@@ -7,6 +7,7 @@
 | {{baseline}} | `{{sha}}` | {{filter}} | {{n}} | {{n}} | {{n}} | {{before the first change}} |
 | {{date}} | `{{sha}}` | {{filter}} | {{n}} | {{n}} | {{n}} | {{unexpected skips? which failures are pre-existing}} |
 
+<!-- Only when mutation checks ran; otherwise remove this section. -->
 ## {{Mutation checks}}
 
 | {{Item}} | {{Deliberate break}} | {{Tests that failed}} | {{Reverted (diff empty)}} |
@@ -17,7 +18,7 @@
 
 | {{Item}} | {{Verdict}} | {{Evidence}} | {{Test}} |
 |---|---|---|---|
-| RN-01 | met / partial / not-met / changed-by-decision (D-xx) / not-applicable / unverifiable | `file:line` | `TestName` |
+| RN-01 | met / partial / not-met / changed-by-decision (D-xx) / not-applicable / unverifiable / planned for PR n / completed in PR n | `file:line` | `TestName` |
 
 ## {{Functional (E2E)}}
 

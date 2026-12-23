@@ -55,6 +55,10 @@ reported as observations, not violations.
 | `rawKeys` | text that looks like an untranslated resource key |
 | `texts` | visible texts (to compare with the spec's messages and labels) |
 
+The result never has typed values, options of a list or text of table cells, and those elements show up by
+id, name or placeholder; the address comes without parameters. Check text inside a table cell in the page's
+accessibility tree. The tree and the screenshot do show real data.
+
 Options go in `window.__devlineOpts` before running the script (`root`, `frame`, `tolerance`, `nearMiss`,
 `scale`, `keyPattern`); fill them from the profile's `ui` block.
 

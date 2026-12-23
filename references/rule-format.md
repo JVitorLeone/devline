@@ -57,10 +57,33 @@ The script, not the model, decides which files match which rule:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/filter-rules.ps1" `
-  -RulesDir "<base-rules folder>","docs/code-review/rules" -FileList "<file with one path per line>"
+  -RulesDir "<base-rules folder>","docs/code-review/rules" -FileList "<file with one path per line>" -ExcludeList "<file with one glob per line>"
 ```
 
-Output: JSON with `applicable` (rule + matching files + evaluation mode), `prLevel` (rules without glob),
-`notApplicable` (ids with no matching file), `dynamic` (UI rules with `check: dynamic | both`, whatever
-their glob; see `ui-rules.md`) and `invalid` (files without valid front matter).
+**`-FileList`**, a UTF-8 file with plain paths. Three ways to make it:
+
+- Committed changes: `git -c core.quotepath=false diff --name-only --diff-filter=d --output=<file> <base> <ref>`.
+- Files of a task not committed yet: write the list with the file-writing tool.
+- Planned files: the same tool.
+
+Never use PowerShell's `>` (UTF-16). The script refuses a path quoted by git and a name-status line.
+
+**`-ExcludeList`**, a UTF-8 file written with the file-writing tool: the profile's `never_read` globs, one
+per line. Always pass it when the profile has them. A malformed glob there stops the script.
+
+Output: JSON with
+
+- `applicable`: rule, evaluation mode, `files` (matching files that may be read) and `nameOnly` (matching
+  files that are forbidden);
+- `prLevel`: rules without glob;
+- `notApplicable`: ids with no matching file;
+- `dynamic`: UI rules with `check: dynamic | both`, whatever their glob (see `ui-rules.md`);
+- `forbidden`: every changed file that matches `-ExcludeList`;
+- `invalid`: `path` and `reason` of each rule left out (no front matter with an id, or a malformed glob).
+  Tell the user: those rules were not checked.
+
+A rule about file names or locations is judged in the main session for its `nameOnly` files, by the name
+alone and without the verifier. A rule about content is reported for them as "not evaluated (forbidden
+file)". A rule with an empty `files` never goes to a batch.
+
 When the same id exists in more than one folder, the folder listed **last** wins.

@@ -2,6 +2,7 @@
 id: {{ID}}
 title: {{title}}
 repo: {{repo}}
+tracker_id:
 phase: analysis
 branch:
 base:
