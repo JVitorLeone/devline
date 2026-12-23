@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -16,9 +16,13 @@ async function audit(options = '') {
     .replace('/*UI_AUDIT*/', () => readRepo('scripts/ui-audit.js'));
   const url = pathToFileURL(write(page, '.html')) + '?q=SECRET-query#SECRET-hash';
   const dom = await new Promise((resolve, reject) => {
-    const child = execFile(edge, ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${temp()}`, '--dump-dom', url],
-      (error, stdout) => { clearTimeout(timer); error ? reject(error) : resolve(stdout); });
-    const timer = setTimeout(() => execFileSync('taskkill', ['/T', '/F', '/PID', String(child.pid)]), 30000);
+    const child = spawn(edge, ['--headless=new', '--disable-gpu', '--no-first-run', '--disable-sync', '--disable-background-networking',
+      `--user-data-dir=${temp()}`, '--dump-dom', url], { stdio: ['ignore', 'pipe', 'ignore'] });
+    const stop = () => { try { execFileSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { stdio: 'ignore' }); } catch { /* already gone */ } };
+    const timer = setTimeout(stop, 30000);
+    let out = '';
+    child.stdout.setEncoding('utf8').on('data', d => { out += d; if (out.includes('</html>')) stop(); });   // Edge may hang on exit, after the page
+    child.on('error', reject).on('close', () => { clearTimeout(timer); resolve(out); });
   });
   const raw = (dom.match(/<pre id="out">([\s\S]*?)<\/pre>/)?.[1] ?? '')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
