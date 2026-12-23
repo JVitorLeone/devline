@@ -57,8 +57,10 @@ branches:
   feature_pattern: "features/{type}{id}"  # branch naming; {type} and {id} come from work_item
 
 work_item:
-  type: SMS                               # prefix used in branch names and commit scope
-  id_regex: "(?:SMS[-_]?)?(\\d{6,8})"     # extracts the id from a branch name
+  type: ABC                               # prefix used in branch names and commit scope
+  id_regex: "(?:ABC[-_]?)?(\\d{3,8})"     # extracts the id from a branch name
+  tracker_lookup: id                      # id = that number is the item's id on the platform
+                                          # title = the item has another id; find it by the number in its title
 
 spec_source:                              # where specifications come from; varies per project
   kind: file                              # file | azure-devops-workitem | github-issue | obsidian
@@ -70,14 +72,16 @@ commands:
   build: "..."                            # full command, tested during setup
   test: "..."                             # default suite; accepts {filter}
   test_filter: "..."                      # how to filter by area/class, if different
-  lint: ""                                # optional
+  test_writes: ""                         # what the tests write and where, and whether others share it;
+                                          # "none" = nothing; empty or missing = unknown: the skill asks when
+                                          # neither the plan nor run.covers says it
   notes: "without VPN, database tests are reported as skipped"
   warn_on_skipped: true                   # unexpected skips invalidate the result
 
 e2e:
   available: true
   how_to_start: "..."                     # command or reference to .claude/launch.json
-  requires_permission: true
+  requires_permission: true               # a run asks once, in its opening question
 
 review:
   rules: ["docs/code-review/rules"]       # rule folders in the format of rule-format.md
@@ -103,7 +107,7 @@ security:
   local_only_files: ["**/web.config"]     # usually modified locally; stash only these when switching branches
 
 validation:
-  mutation_checks: true                   # break critical logic on purpose to prove a test catches it
+  mutation_checks: false                  # true = break critical logic on purpose to prove a test catches it (slow)
   baseline_before_implement: true         # record test counts before the first change
 
 ui:

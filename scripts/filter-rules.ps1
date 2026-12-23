@@ -5,11 +5,20 @@
 .DESCRIPTION
   Reads the .md files in the rule folders (simple YAML front matter), skips rules with
   status deprecated and returns JSON with:
-    applicable     rules with a glob that matches at least one file (with the matching files)
+    applicable     rules with a glob that matches at least one file. "files" has the matching files that
+                   may be read; "nameOnly" has the forbidden ones, to be judged by their name only
     prLevel        rules without a glob (evaluated over the whole PR, always inline)
     notApplicable  ids of rules with a glob that matched no file
     dynamic        rules with check: dynamic or both (UI rules checked on the rendered screen)
-    invalid        .md files without valid front matter (no id)
+    forbidden      changed files that match a glob in -ExcludeList
+    invalid        { path, reason } of the rules left out: no valid front matter (no id) or a malformed glob
+
+  -FileList is a UTF-8 file with one plain path per line, as written by:
+    git -c core.quotepath=false diff --name-only --diff-filter=d --output=files.txt <base> <head>
+  A path quoted by git or a name-status line stops the script: it would match no rule and go unnoticed.
+
+  -ExcludeList is a UTF-8 file with one glob per line (the never_read list of the profile). A malformed
+  glob there stops the script.
 
   When the same id exists in more than one folder, the folder listed LAST wins
   (pass the base-rules folder first and the repository folders after it).
@@ -17,12 +26,13 @@
   Works on Windows PowerShell 5.1 and PowerShell 7. ASCII-only on purpose.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File filter-rules.ps1 -RulesDir docs/code-review/rules -FileList files.txt
+  powershell -NoProfile -ExecutionPolicy Bypass -File filter-rules.ps1 -RulesDir docs/code-review/rules -FileList files.txt -ExcludeList never-read.txt
 #>
 param(
     [Parameter(Mandatory = $true)][string[]]$RulesDir,
     [string]$FileList,
     [string[]]$Files,
+    [string]$ExcludeList,
     [string]$Out
 )
 
@@ -33,7 +43,10 @@ function ConvertTo-GlobRegex([string]$glob) {
     $g = $glob.Trim().Replace('\', '/')
     if ($g.StartsWith('./')) { $g = $g.Substring(2) }
     if ($g.StartsWith('/')) { $g = $g.Substring(1) }
+    $isFolder = $g.EndsWith('/')
+    $g = $g.TrimEnd('/')
     if (-not $g.Contains('/')) { $g = '**/' + $g }
+    if ($isFolder) { $g += '/**' }
     $sb = New-Object System.Text.StringBuilder
     $i = 0
     $inBraces = $false
@@ -55,7 +68,15 @@ function ConvertTo-GlobRegex([string]$glob) {
         [void]$sb.Append([regex]::Escape([string]$c))
         $i++
     }
-    return '^' + $sb.ToString() + '$'
+    if ($inBraces) { throw "unclosed '{' in glob: $glob" }
+    $opt = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+    try { return New-Object System.Text.RegularExpressions.Regex(('^' + $sb.ToString() + '$'), $opt) }
+    catch { throw "malformed glob: $glob" }
+}
+
+function Test-AnyMatch($regexes, [string]$path) {
+    foreach ($rx in $regexes) { if ($rx.IsMatch($path)) { return $true } }
+    return $false
 }
 
 function Get-ScalarValue([string]$v) {
@@ -122,7 +143,21 @@ if ($FileList) {
 }
 # With "powershell -File", a list "a","b" arrives as a single string "a,b": split on commas.
 if ($Files) { foreach ($a in $Files) { $list += ($a -split ',') } }
+for ($k = 0; $k -lt $list.Count; $k++) {
+    if ($list[$k].Contains("`t")) { throw "File list, line $($k + 1): name-status line. Use --name-only, one path per line." }
+    if ($list[$k].StartsWith('"')) { throw "File list, line $($k + 1): path quoted by git. Use: git -c core.quotepath=false diff --name-only --output=<file> ..." }
+}
 $list = @($list | ForEach-Object { $_.Trim().Replace('\', '/').TrimStart('/') } | Where-Object { $_ -ne '' } | Select-Object -Unique)
+
+# ---- forbidden files
+$forbidden = @()
+if ($ExcludeList) {
+    $exclude = @([System.IO.File]::ReadAllLines((Resolve-Path $ExcludeList).Path, $utf8) | Where-Object { $_.Trim() -ne '' } | ForEach-Object {
+            if ($_.Trim() -match '^["'']') { throw "ExcludeList: one glob per line, without quotes: $_" }
+            try { ConvertTo-GlobRegex $_ } catch { throw "ExcludeList: $($_.Exception.Message)" }
+        })
+    $forbidden = @($list | Where-Object { Test-AnyMatch $exclude $_ })
+}
 
 # ---- rules (last folder wins on repeated id)
 $byId = [ordered]@{}
@@ -136,7 +171,7 @@ foreach ($dir in $dirs) {
         if ($file.Name.StartsWith('_')) { continue }
         $fm = Read-FrontMatter $file.FullName
         if ($null -eq $fm -or -not $fm.ContainsKey('id') -or [string]::IsNullOrWhiteSpace([string]$fm['id'])) {
-            $invalid += $file.FullName
+            $invalid += [pscustomobject]@{ path = $file.FullName; reason = 'no front matter with an id' }
             continue
         }
         $status = if ($fm.ContainsKey('status')) { [string]$fm['status'] } else { 'active' }
@@ -162,7 +197,6 @@ foreach ($dir in $dirs) {
 $applicable = @()
 $prLevel = @()
 $notApplicable = @()
-$opt = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
 foreach ($r in $byId.Values) {
     if ($r.glob.Count -eq 0) {
         # A rule checked only on the rendered screen cannot be evaluated on a diff: it is listed in "dynamic" only.
@@ -170,13 +204,14 @@ foreach ($r in $byId.Values) {
         $prLevel += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = 'inline'; check = $r.check; path = $r.path }
         continue
     }
-    $regexes = @($r.glob | ForEach-Object { New-Object System.Text.RegularExpressions.Regex((ConvertTo-GlobRegex $_), $opt) })
-    $hits = @()
-    foreach ($f in $list) {
-        foreach ($rx in $regexes) { if ($rx.IsMatch($f)) { $hits += $f; break } }
+    try { $regexes = @($r.glob | ForEach-Object { ConvertTo-GlobRegex $_ }) }
+    catch {
+        $invalid += [pscustomobject]@{ path = $r.path; reason = $_.Exception.Message }
+        continue
     }
+    $hits = @($list | Where-Object { Test-AnyMatch $regexes $_ })
     if ($hits.Count -gt 0) {
-        $applicable += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = $r.evaluation; check = $r.check; path = $r.path; files = $hits }
+        $applicable += [pscustomobject]@{ id = $r.id; title = $r.title; severity = $r.severity; category = $r.category; evaluation = $r.evaluation; check = $r.check; path = $r.path; files = @($hits | Where-Object { $forbidden -notcontains $_ }); nameOnly = @($hits | Where-Object { $forbidden -contains $_ }) }
     }
     else {
         $notApplicable += $r.id
@@ -193,6 +228,7 @@ $result = [pscustomobject]@{
     prLevel       = $prLevel
     notApplicable = $notApplicable
     dynamic       = $dynamic
+    forbidden     = $forbidden
     invalid       = $invalid
 }
 $json = $result | ConvertTo-Json -Depth 8

@@ -14,7 +14,7 @@ binary, log.
 
 ## How to detect
 
-In the full list of PR files (`git diff --name-status`):
+In the full list of PR files (`git -c core.quotepath=false diff --name-status`):
 
 - Paths matching the profile's `security.never_read` or `security.local_only_files`. **Do not open the
   content**: the name is enough.

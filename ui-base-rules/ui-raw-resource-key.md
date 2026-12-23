@@ -10,7 +10,7 @@ status: active
 
 ## Problem
 
-The screen shows a resource key (`LOTE_BPA_TITULO`, `form.lot.title`) instead of its text: the key is
+The screen shows a resource key (`BATCH_SCREEN_TITLE`, `form.batch.title`) instead of its text: the key is
 missing from the resource file, misspelled, or not deployed.
 
 ## How to detect

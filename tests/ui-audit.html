@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Made-up data. Whatever starts with SECRET- must never be in the result of ui-audit.js. -->
+<html><head><meta charset="utf-8"><title>t</title>
+<style>body{margin:0;font:14px Arial} .row{position:relative;height:40px} .row>*{position:absolute;top:5px;width:180px}</style></head>
+<body>
+<div class="row"><input id="person" type="text" value="SECRET-text" style="left:20px"></div>
+<div class="row"><input id="pwd" type="password" value="SECRET-password" style="left:23px"></div>
+<div class="row"><textarea id="notes" style="left:20px;height:20px">SECRET-area</textarea></div>
+<div class="row"><select id="kind" style="left:20px"><option>SECRET-option</option></select></div>
+<div contenteditable="true">SECRET-editable</div>
+<div role="textbox">SECRET-textbox</div>
+<span role="combobox"><span role="textbox">SECRET-combo</span></span>
+<button role="combobox" title="SECRET-title">SECRET-button-combo</button>
+<div role="listbox"><div role="option">SECRET-listbox</div></div>
+<table><thead><tr><th>Patient</th><th>Link</th><th>Label</th></tr></thead><tbody><tr>
+<td><span style="color:#ccc">SECRET-cell</span></td>
+<td><a class="btn" href="#" title="SECRET-link-title">SECRET-link</a></td>
+<td><label>Notes</label></td></tr></tbody></table>
+<table><tr><th scope="row">SECRET-row-header</th><td><a role="button" href="#">SECRET-link-button</a></td><td><button>Edit row</button></td></tr></table>
+<div role="row"><span role="rowheader">SECRET-role-header</span></div>
+<button aria-haspopup="listbox">SECRET-custom-select</button>
+<label>Kind <select><option>SECRET-labelled</option></select></label>
+<button>Save batch</button> <input type="submit" value="Send form">
+<span>Welcome</span> <p>BATCH_SAVED_OK</p>
+<pre id="out"></pre>
+<script>
+/*OPTIONS*/
+const result = /*UI_AUDIT*/;
+document.getElementById('out').textContent = JSON.stringify(result);
+</script>
+</body></html>

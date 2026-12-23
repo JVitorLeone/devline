@@ -1,6 +1,6 @@
 # Work item folder (Obsidian)
 
-Each work item (SMS, ticket, issue) has a folder in the Obsidian vault. It is the single source of what
+Each work item (ticket, issue) has a folder in the Obsidian vault. It is the single source of what
 was analyzed, decided, approved and delivered. Chat is ephemeral; the folder is the history.
 
 ## Location
@@ -9,13 +9,13 @@ was analyzed, decided, approved and delivered. Chat is ephemeral; the folder is 
 <obsidian.vault>/<obsidian.work_items_folder with {repo} resolved>/<ID> - <short title>/
 ```
 
-- `<ID>` = `work_item.type` + number (e.g. `SMS2635739`). Without `work_item.type` in the profile, just
+- `<ID>` = `work_item.type` + number (e.g. `ABC123`). Without `work_item.type` in the profile, just
   the number.
 - The short title comes from the spec or is asked from the user. Avoid `/ \ : * ? " < > |`.
 
 ### Finding the current work item
 
-1. The skill argument (`SMS2635739`, `2635739` or a folder path).
+1. The skill argument (`ABC123`, `123` or a folder path).
 2. Otherwise, the id extracted from the current branch name with `work_item.id_regex`.
 3. Look in the work items folder for a folder whose name starts with `<ID>`. If there is more than one,
    ask.
@@ -24,8 +24,9 @@ was analyzed, decided, approved and delivered. Chat is ephemeral; the folder is 
 ## Templates
 
 `${CLAUDE_PLUGIN_ROOT}/templates/state.md` and `${CLAUDE_PLUGIN_ROOT}/templates/work-item/*.md`. Fill the
-`{{...}}` placeholders, translating headings to the user's `language`; IDs, file names and the status
-words skills parse (`open`, `valid`, `revoked`, `approved`, `pending`, `done`, verdicts) stay as they are.
+`{{...}}` placeholders, translating headings to the user's `language` (not those of `state.md`); IDs, file
+names and the status words skills parse (`open`, `valid`, `revoked`, `approved`, `pending`, `done`,
+verdicts) stay as they are.
 Remove placeholders that have no content instead of leaving them.
 
 ## Source documents
@@ -50,13 +51,13 @@ Remove placeholders that have no content instead of leaving them.
   validation.md      AC → test → evidence matrix; test counts
   qa-divergences/    QA documents as received, triage (<name>.triage.md) and the response copy
   pr.md              generated title and description, PR links
-  reviews/           reports from /devline:pr-review and /devline:pr-fix (one per run)
+  reviews/           reports from /devline:pr-review, /devline:ui-check and /devline:pr-fix (one per pass)
 ```
 
 Not every work item has every file. Each skill creates only what it produces.
 
-File names and section headings are fixed (skills parse them); the text inside is written in the user's
-`language`.
+File names are fixed, and so are the headings and keys of `state.md` (skills parse them). Headings of the
+other files and all the text follow the user's `language`.
 
 ## Stable IDs
 
@@ -79,15 +80,17 @@ Front matter is read by the skills; the body is for humans:
 
 ```markdown
 ---
-id: SMS2635739
-title: BPA file
-repo: Moderna.Net
-phase: implementation      # analysis | waiting-po | spec-plan | implementation | validation | pr | review | fixes | qa | done
-branch: features/SMS2635739
-base: Inovacao-Faturamento
-prs: [10393]
+id: ABC123
+title: Export file
+repo: Sample.Repo
+tracker_id:                # id of the item on the platform, when it is not the number above
+phase: implementation      # analysis | waiting-po | spec-plan | implementation | validation | pr | fixes | qa | done
+branch: features/ABC123
+base: main
+prs: [123]
 gates:                     # what was approved, by whom and when
-  - { what: "spec and plan", when: "2026-11-16", how: "user: 'Aprovar ambos'" }
+  - { what: "spec and plan", when: "2026-11-16", how: "user: 'Approve and go to the PR'", source_check: clean }  # clean | open
+  - { what: run-to-pr, pr: 1, when: "2026-11-16", how: "user: 'Approve and go to the PR'" }
 updated: 2026-12-08
 ---
 
@@ -98,8 +101,35 @@ updated: 2026-12-08
 - [ ] ...
 
 ## History
-- 2026-12-08 · pr-review · 7 findings, 2 discarded on verification (reviews/2026-12-08-pr-10393.md)
+- 2026-12-08 · pr-review · 7 findings, 2 discarded on verification (reviews/2026-12-08-pr-123-abc1234.md)
 ```
+
+`implement` writes the phase `implementation` when it starts; `status` writes `done`, after the user
+agrees. Older notes may have `review`: read it as `pr`. `source_check` is the result of comparing the spec
+and the plan with the original document (`/devline:spec-plan`); a gate without it was never compared.
+
+### The `run` block
+
+Exists in the front matter only while a run is on (`/devline:implement`, "Run limits"):
+
+```yaml
+run:
+  status: active            # active | waiting (a question to the user is open)
+  pr: 1                     # which PR of the plan
+  tasks: [T-01, T-02, T-03]
+  branch: features/ABC123
+  base: main
+  covers: [test_writes, local_app]      # what the question named, plus what the user granted at a stop
+  baseline: { sha: abc1234, filter: "..." }
+  never_commit: [config/local.json]     # local changes that belong to no task
+  step: "review @ def5678"  # start | T-xx | validate | ui-static | review | fixes | stop | ui | pr, with the commit
+  rounds: 0                 # correction rounds used, of 2
+  waived: []                # checks the user told to leave out
+  test_data: []             # rows created for tests, and whether they were deleted
+```
+
+One run covers one PR. When it ends (PR open, or canceled) the block is removed and **History** gets one
+line, with the test rows that were not deleted, if any.
 
 Every skill that acts on the work item:
 
