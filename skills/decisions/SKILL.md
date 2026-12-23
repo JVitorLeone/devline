@@ -41,6 +41,10 @@ For each one:
 Show the list of decisions you understood **before** writing, each with quote, origin, Q answered and D
 revoked. Write after the user confirms (adjusting the list is not confirmation of the rest).
 
+**The answer to a stop** of an active run (`/devline:implement`) is already confirmed: write it without
+asking, with the user's words as the quote, update `spec.md` and `plan.md` right away, keep the phase and
+both approvals, and go back to the run.
+
 ## 3. Write
 
 - Append D-xx entries (next free number; never reuse).
@@ -53,7 +57,7 @@ revoked. Write after the user confirms (adjusting the list is not confirmation o
 For each new decision, find what it changes:
 
 - `analysis.md` / `spec.md`: RN, AC, MSG it alters. Update `spec.md` only if it is still a draft; if it
-  was approved, list the changes and say the spec needs re-approval.
+  was approved, list the changes and say the spec needs re-approval (not for the answer to a stop).
 - `plan.md`: tasks to add, change or drop.
 - **Code already written**: search the work item's branch (`git grep`, the diff against the base) for
   what implements the old behavior; list `path:line`. A revoked decision's code must be undone: say so
@@ -61,9 +65,11 @@ For each new decision, find what it changes:
 - Tests that assert the old behavior.
 
 Present the impact as a table (item, change, where). If code or an approved plan is affected, the next
-step is `/devline:spec-plan` (re-plan) and a new approval before `/devline:implement`.
+step is `/devline:spec-plan` (re-plan) and a new approval before `/devline:implement`. For the answer to a
+stop, the next step is the run itself.
 
 ## 5. Record
 
 `state.md`: history line (`decisions · D-07..D-09; revokes D-03`), phase back to `spec-plan` if blocking
-questions were answered or the plan must change. Next steps with the impact.
+questions were answered or the plan must change (never for the answer to a stop). Next steps with the
+impact.

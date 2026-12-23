@@ -44,3 +44,12 @@ test('agents share the same limits', () => {
   assert.equal(new Set(limits).size, 1);
   has('agents/spec-auditor.md', /mechanism-not-found/);
 });
+
+test('spec-plan asks for the run', () => {
+  has('skills/spec-plan/SKILL.md', /source_check/);
+  has('skills/spec-plan/SKILL.md', /AskUserQuestion/);
+  has('skills/spec-plan/SKILL.md', /I will stop once to ask for/);
+  not('skills/spec-plan/SKILL.md', /asks for that separately/);
+});
+
+test('decisions accept the answer to a stop', () => has('skills/decisions/SKILL.md', /answer to a stop/));
