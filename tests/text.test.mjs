@@ -157,3 +157,29 @@ test('reports carry the commit in the name and in the tables', () => {
 test('every text on test_writes knows that a run may already have the answer', () => {
   for (const f of ['skills/validate/SKILL.md', 'references/repo-profile.md']) has(f, /neither the plan nor\s+(# )?`?run\.covers`? says it/);
 });
+
+const qaSections = ['Now', 'How to operate', 'Environment', 'Test data', 'Cases', 'Failures', 'Divergences'];
+const qaStatus = ['pending', 'ok', 'failed', 'blocked', 'known', 'not-applicable'];
+
+test('qa-run: one file, fixed words, order of the sections', () => {
+  const skill = 'skills/qa-run/SKILL.md', template = 'templates/work-item/qa.md';
+  for (const s of qaStatus) has(skill, new RegExp('`' + s + '`'));
+  let last = -1;
+  for (const s of qaSections) {
+    const at = readRepo(template).indexOf(`## {{${s}}}`);
+    assert.ok(at > last, `${s} missing or out of order`);
+    last = at;
+  }
+  has(template, /\| ID \| \{\{Steps\}\} \| \{\{Expected\}\} \| \{\{Source\}\} \| \{\{Needs\}\} \| Status \| \{\{Result\}\} \|/);
+  has('references/work-item-folder.md', /^\s+qa\.md/m);
+  for (const p of ['CT-xx', 'E-xx', 'M-xx', 'F-xx']) has('references/work-item-folder.md', new RegExp('`' + p + '`'));
+});
+
+test('qa-run: rules of the execution come first', () => {
+  const t = readRepo('skills/qa-run/SKILL.md');
+  assert.ok(t.indexOf('## Rules while running') > 0 && t.indexOf('## Rules while running') < t.indexOf('## 1.'));
+  for (const r of [/read `qa\.md` again/, /Never stop because one case is blocked/, /in one message/, /production/, /[Nn]ever ask for a password/, /did not create/])
+    has('skills/qa-run/SKILL.md', r);
+});
+
+test('qa-run: a recorded decision is not reported as a defect', () => has('skills/qa-run/SKILL.md', /to confirm/));

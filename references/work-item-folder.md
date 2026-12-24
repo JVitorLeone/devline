@@ -49,6 +49,8 @@ Remove placeholders that have no content instead of leaving them.
   spec.md            what: verifiable AC, out of scope, applied decisions
   plan.md            how: T-xx tasks with files, test and verification
   validation.md      AC → test → evidence matrix; test counts
+  qa.md              QA run by the user: environment, test data, cases with status, failures (/devline:qa-run)
+  qa/                scripts for the user to run, pictures and the return to the developer
   qa-divergences/    QA documents as received, triage (<name>.triage.md) and the response copy
   pr.md              generated title and description, PR links
   reviews/           reports from /devline:pr-review, /devline:ui-check and /devline:pr-fix (one per pass)
@@ -69,7 +71,11 @@ other files and all the text follow the user's `language`.
 | `Q-xx` | Question for the PO | `po-questions.md` |
 | `D-xx` | Decision taken | `decisions.md` |
 | `T-xx` | Plan task | `plan.md` |
-| `DIV-xx` | Divergence raised by QA | `qa-divergences/` (keep QA's numbering) |
+| `DIV-xx` | Divergence raised by QA | `qa-divergences/` (keep QA's numbering), or `qa.md` when the user is the tester |
+| `E-xx` | Environment check | `qa.md` |
+| `M-xx` | Test data | `qa.md` |
+| `CT-xx` | Test case | `qa.md` |
+| `F-xx` | Failure found on the screen | `qa.md` |
 
 An ID is never reused. A changed decision gets a new D with `revokes D-yy`; the old one is marked
 revoked, not deleted.
