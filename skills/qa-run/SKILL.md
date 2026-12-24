@@ -16,13 +16,17 @@ Read first: `${CLAUDE_PLUGIN_ROOT}/references/principles.md` and
 
 These hold until the QA ends, also after the conversation is compacted.
 
-- After a compaction or in a new session, read `qa.md` again before the next action.
+- After a compaction or in a new session, read `qa.md` again before the next action, in this order: everything
+  above the cases; the ID and the Status of every case, with one command; in full, **only the rows that are not `ok`**;
+  the open failures and divergences. Do not load the whole file.
 - Write the result in the row of the case **as soon as it ends**, before starting the next one. A case
   without a result was not run: run it again, looking first for the test data it may have left.
 - **Never stop because one case is blocked**, nor between groups to ask whether to go on. Mark it, say in
   `Needs` what unblocks it, and go to the next case that does not depend on it.
 - Stop only when nothing else can run without the user. Then ask for everything **in one message**, as a
   numbered list: logins, scripts to run, settings, a deploy. Say which cases each item unblocks.
+- A question is asked **once**. If the answer does not settle it, take the safest assumption, write it in
+  `qa.md` and go on. A doubt that unblocks no case waits for the delivery (section 6).
 - Write only in the environment named in the question of section 4. If its name, address or data suggests
   **production**, stop and ask.
 - Change only records you created, marked with a test prefix. To change a record you did not create, or a
@@ -60,13 +64,17 @@ These hold until the QA ends, also after the conversation is compacted.
 
 Template: `${CLAUDE_PLUGIN_ROOT}/templates/work-item/qa.md`.
 
+- **Say each thing once**, short: a row points to the `E-xx`, `M-xx` or `F-xx` instead of repeating it, and the
+  result of an `ok` case has at most ten words. The evidence goes to `qa/`.
 - **Cases** (`CT-xx`): at least one for each rule, criterion, message and scenario that can be observed. Then
-  the edges the rule has: empty, limit and just past it, invalid and fractional values, no permission,
+  the edges the rule has: **every user role**, the most powerful one included, when the rule says "only" or
+  "nobody"; empty, limit and just past it, invalid and fractional values, no permission,
   forbidden state, the same action twice, and **the same record seen in two places** (list, details, totals,
   report, history), which must agree.
 - One case checks one behavior. `Expected` comes from the spec, with the exact message, **never from the
   code**. Where there is an open `DIV-xx`, name it.
-- `Needs`: the `E-xx`, the `M-xx`, or what the user has to do.
+- `Needs`: the `E-xx`, the `M-xx`, or what the user has to do. A case that lacks something only the user or the
+  developer can give is not `pending`: it is `blocked`.
 - **Environment** (`E-xx`): the version deployed is the one under test (compare a served file with the ref),
   each screen opens, permissions, parameters, reference data. Read the code for what the screens require.
 - **Test data** (`M-xx`): the fewest records that cover the cases, each with how to create it and how to undo
@@ -77,8 +85,9 @@ Template: `${CLAUDE_PLUGIN_ROOT}/templates/work-item/qa.md`.
 ## 4. One question
 
 Show the counts (cases, `DIV-xx`, to confirm, `Q-xx`) and the main risks, and ask **one** question: run in
-`<environment>`, creating `<test data>`? List what the user has to do before. The yes covers creating and
-changing that test data in that environment, and nothing else.
+`<environment>`, creating `<test data>`? List **everything** the cases need from the user until the end: each
+login, script and setting, and the version deployed. The yes covers creating and changing that test data, and
+more test records of the same kinds, in that environment, and nothing else.
 
 ## 5. Run
 

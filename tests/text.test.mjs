@@ -182,4 +182,9 @@ test('qa-run: rules of the execution come first', () => {
     has('skills/qa-run/SKILL.md', r);
 });
 
+test('qa-run: what the proof taught', () => {
+  for (const r of [/every user role/, /asked \*\*once\*\*/, /more test records of the same kinds/, /not `pending`: it is `blocked`/, /only the rows that are not `ok`/, /Say each thing once/])
+    has('skills/qa-run/SKILL.md', r);
+});
+
 test('qa-run: a recorded decision is not reported as a defect', () => has('skills/qa-run/SKILL.md', /to confirm/));
