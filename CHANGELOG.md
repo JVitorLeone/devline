@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.0
+
+**New skill `qa-run`, for who tests a work item.** It compares the spec with the code, writes the cases and the
+test data, asks for everything it needs in one question, runs the cases and keeps the result of each one in
+`qa.md`, from which a new session continues. It drafts the return to the developer and never sends it.
+
+- `validate` runs and cites the cases of `qa.md` instead of writing another list; `status` shows the counts;
+  `qa-divergences` is for the developer who receives the QA.
+- `qa.md` and `qa/` are optional: work item folders of 0.4.0 are still valid.
+
+What was measured, with two runs with the skill and two without it in each case:
+
+- Running, on a small application with 4 planted defects: all four runs found the 4. With the skill, 2 messages
+  asked something of the user; without it, 3 and 4. One of the rules was written after an earlier run with the
+  skill missed one of these defects.
+- Writing the cases of a finished work item: with the skill, all 3 failures found later in the real test would
+  have shown up; without it, 1 and 2. Coverage of the original script was a little **lower** with it (95% and 92.5%
+  against 96.3% and 98.3%). Not measured again after the last change of the skill.
+
+What did not reach its target:
+
+- Continuing in a new session: the state was understood correctly, but reading `qa.md` cost 51% and 52% of the size
+  of the notes made by hand. The target was 50%.
+- Differences already decided and presented as open: 2, the same as without the skill.
+
+Not tried: running on the screen of a real system.
+
 ## 0.4.0
 
 **One authorization up to the open PR.** `spec-plan` ends with one question; "Approve and go to the PR"

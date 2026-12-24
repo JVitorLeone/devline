@@ -96,8 +96,9 @@ test('reviews protect forbidden files and know the run', () => {
 });
 
 test('version and notes', () => {
-  has('.claude-plugin/plugin.json', /"version": "0\.4\.0"/);
-  has('CHANGELOG.md', /^## 0\.4\.0/m);
+  has('README.md', /`\/devline:qa-run`/);
+  has('.claude-plugin/plugin.json', /"version": "0\.5\.0"/);
+  has('CHANGELOG.md', /^## 0\.5\.0/m);
   has('CHANGELOG.md', /mutation_checks: true/);
   not('README.md', /have not run on a real work item/);
 });

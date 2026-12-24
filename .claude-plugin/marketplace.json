@@ -11,7 +11,7 @@
     {
       "name": "devline",
       "source": "./",
-      "description": "Spec analysis, decisions, spec and plan, implementation, validation, QA divergences, UI checks and pull requests, driven by a per-repository profile."
+      "description": "Spec analysis, decisions, spec and plan, implementation, validation, QA execution and divergences, UI checks and pull requests, driven by a per-repository profile."
     }
   ]
 }

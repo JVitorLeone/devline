@@ -20,7 +20,8 @@ Instructions are in English; what the plugin writes follows your settings: chat 
 | `/devline:spec-plan` | Spec (verifiable AC) and plan (tasks with files, test first, recipes, PR slicing), both checked against the original document, and one question: approve only, or approve and go to the PR. |
 | `/devline:implement` | Implements approved tasks: test first, recipes, rules, build and tests per task. With the run authorized, goes on through commits, validation, UI check, review and fixes to the open PR, stopping only at defined limits. |
 | `/devline:validate` | Test counts vs. baseline (skips included), independent audit against the original spec, E2E with permission. Mutation checks are optional. |
-| `/devline:qa-divergences` | Triages a QA document (bug, already fixed, spec supports the code, spec silent, needs decision), plans fixes and writes the response for QA. |
+| `/devline:qa-run` | For who tests: compares the spec with the code, writes the cases and the test data, runs them on the screen and keeps every result in `qa.md`. Drafts the return to the developer and the PO questions; `--retest` after a fix. |
+| `/devline:qa-divergences` | For the developer who receives the QA: triages the document (bug, already fixed, spec supports the code, spec silent, needs decision), plans fixes and writes the response for QA. |
 | `/devline:ui-check` | Static pass on changed views and dynamic measurement of the rendered screen (alignment, spacing, truncation, labels, exact messages). `--learn` proposes UI rules from existing screens. |
 | `/devline:pr-open` | Pre-flight checks (conflicts, slicing, conventions, review), a PR with a standardized title and description, and a check of the merge status and linked items on the server. |
 | `/devline:pr-review` | Review against the repository rules, batch evaluation, adversarial verification of findings, posting with confirmation. |
@@ -35,6 +36,8 @@ spec-analyze → (PO) → decisions → spec-plan → [approve and go to the PR]
    → implement → validate → ui-check → pr-review → fixes → pr-open        (one run, one authorization)
    → pr-fix → (QA) qa-divergences → implement → ... → done
 ```
+
+The tester's side is separate, and needs no branch or PR of yours: `qa-run` → return to the developer → `qa-run --retest`.
 
 `/devline:status` says where you are and which step comes next.
 
@@ -98,6 +101,8 @@ Specs and QA documents are read as you provide them (Markdown or text, without e
 ## Known limitations
 
 - The run up to the PR is new in 0.4.0 and was not used on a real work item yet.
+- `qa-run` is new in 0.5.0. It was tried on a small test application through HTTP, never on the screen of a real
+  system. The results are in the changelog.
 - The GitHub path was not exercised end to end.
 - The limits of the run, and the ban on opening `never_read` files, are text the model follows.
 - `ui-check`'s dynamic pass needs a browser tool in the session. Its result has no typed values or table
