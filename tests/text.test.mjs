@@ -184,11 +184,45 @@ test('qa-run: rules of the execution come first', () => {
 });
 
 test('qa-run: what the proof taught', () => {
-  for (const r of [/every user role/, /asked \*\*once\*\*/, /more test records of the same kinds/, /not `pending`: it is `blocked`/, /only the rows that are not `ok`/, /Say each thing once/])
+  for (const r of [/every user role/, /asked \*\*once\*\*/, /more test\s+records of the same kinds/, /not `pending`: it is `blocked`/, /only the rows that are not `ok`/, /Say each thing once/])
     has('skills/qa-run/SKILL.md', r);
 });
 
-test('qa-run: a recorded decision is not reported as a defect', () => has('skills/qa-run/SKILL.md', /to confirm/));
+test('qa-run: a recorded decision is not reported as a defect', () => {
+  const skill = 'skills/qa-run/SKILL.md';
+  has(skill, /look for a decision\*\*/);
+  has(skill, /It is\s+not a defect/);
+  has(skill, /\| `known` \| [^|\n]*`open`, `to confirm` or `to fix`/);
+  has(skill, /spec as changed by the valid decisions/);
+});
+
+test('qa-run: the yes is written down, and an unclear answer to a permission is a no', () => {
+  const skill = 'skills/qa-run/SKILL.md';
+  has(skill, /Write the yes\s+in \*\*Now\*\*/);
+  has(skill, /No yes written in \*\*Now\*\*: ask the\s+question of section 4 before any write/);
+  has(skill, /unclear answer to a \*\*permission\*\*[^.]*is\s+a\s+\*\*no\*\*/);
+  has('templates/work-item/qa.md', /\{\{Authorized:/);
+});
+
+test('qa-run: without a profile there is still a list of files not to open', () => {
+  has('skills/qa-run/SKILL.md', /No repository profile: [\s\S]*?`\*\*\/\.env\*`[\s\S]*?`CLAUDE\.md` forbids/);
+  has('references/repo-profile.md', /except `\/devline:qa-run`/);
+});
+
+test('qa-run: the retest marks what it will repeat, the answered divergences included', () => {
+  has('skills/qa-run/SKILL.md', /Before running, set to `pending`/);
+  has('skills/qa-run/SKILL.md', /`known` ones whose `DIV-xx` was answered/);
+});
+
+test('validate does not write in the qa.md of another environment', () => {
+  has('skills/validate/SKILL.md', /Do not change `qa\.md`/);
+  not('skills/validate/SKILL.md', /write each result in its row/);
+});
+
+test('the changelog tells what weakens the numbers of qa-run', () => {
+  has('CHANGELOG.md', /second round/);
+  has('CHANGELOG.md', /Not tried:[^.]*`--retest`/);
+});
 
 test('qa.md is known by the neighbours', () => {
   for (const s of ['validate', 'qa-divergences', 'status']) has(`skills/${s}/SKILL.md`, /`\/devline:qa-run`/);

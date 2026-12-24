@@ -4,6 +4,7 @@
 
 ## {{Now}}
 
+- {{Authorized: date · environment · what may be created · "the user's words". Stays until the end.}}
 - {{What is running, in one line.}}
 - {{Waiting for: 1. log in as ...; 2. run `qa/script.sql`. Remove when nothing is pending.}}
 

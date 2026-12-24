@@ -25,7 +25,8 @@ therefore share one profile.
 
 To find the root: `git rev-parse --show-toplevel`.
 
-If no profile exists, the skill stops and suggests `/devline:setup`. It does not improvise a profile.
+If no profile exists, the skill stops and suggests `/devline:setup`, except `/devline:qa-run`, which says what it
+uses instead. No skill improvises a profile.
 
 ## User config (`config.yml`)
 

@@ -6,26 +6,31 @@
 test data, asks for everything it needs in one question, runs the cases and keeps the result of each one in
 `qa.md`, from which a new session continues. It drafts the return to the developer and never sends it.
 
-- `validate` runs and cites the cases of `qa.md` instead of writing another list; `status` shows the counts;
+- `validate` runs and cites the cases of `qa.md` instead of writing another list, and does not change it; `status` shows the counts;
   `qa-divergences` is for the developer who receives the QA.
 - `qa.md` and `qa/` are optional: work item folders of 0.4.0 are still valid.
 
 What was measured, with two runs with the skill and two without it in each case:
 
 - Running, on a small application with 4 planted defects: all four runs found the 4. With the skill, 2 messages
-  asked something of the user; without it, 3 and 4. One of the rules was written after an earlier run with the
-  skill missed one of these defects.
+  asked something of the user; without it, 3 and 4. These are the numbers of the second round. In the first, one run
+  with the skill missed a defect and the messages were the same with and without it (4 and 3). The rules on user
+  roles and on asking were then changed and measured again on the same application.
 - Writing the cases of a finished work item: with the skill, all 3 failures found later in the real test would
   have shown up; without it, 1 and 2. Coverage of the original script was a little **lower** with it (95% and 92.5%
-  against 96.3% and 98.3%). Not measured again after the last change of the skill.
+  against 96.3% and 98.3%). Measured only once, before the change above.
 
 What did not reach its target:
 
 - Continuing in a new session: the state was understood correctly, but reading `qa.md` cost 51% and 52% of the size
-  of the notes made by hand. The target was 50%.
+  of the notes made by hand. The target was 50%. The file was built from known results, not kept by the skill during
+  a run, which is easier than real use.
 - Differences already decided and presented as open: 2, the same as without the skill.
 
-Not tried: running on the screen of a real system.
+After these measures, an independent review changed the rules on permissions, on decided differences, on the retest
+and on repositories without a profile. The measures were not repeated.
+
+Not tried: the screen of a real system, `--retest`, and `validate` with a `qa.md`.
 
 ## 0.4.0
 

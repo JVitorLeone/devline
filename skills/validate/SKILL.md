@@ -82,9 +82,10 @@ environment/database, and what data it changes. Inside a run, opening the app wa
 `run.covers` has it; anything that saves still needs to be there by name.
 
 - Start the app as `e2e.how_to_start` says.
-- With a `qa.md` in the folder (`/devline:qa-run`), do not write another list: run its `CT-xx` that are not `ok`
-  or whose screens changed since, by that skill's "Rules while running", and write each result in its row.
-  The functional table of `validation.md` cites the `CT-xx`. The permission above is still needed.
+- With a `qa.md` in the folder (`/devline:qa-run`), its `CT-xx` are the scenarios, plus any BDD scenario that no case
+  covers: do not write another list. Write the results only in the functional table of `validation.md`, citing the
+  `CT-xx`. Do not change `qa.md`: its results belong to the environment and the version in its header. The permission
+  above is still needed; inside a run, a case it does not cover is reported as not run.
 - Without it, run the BDD scenarios that unit tests cannot cover (screens, end-to-end flows, files produced). Use the
   repository's E2E tooling if the profile mentions it; otherwise drive a browser, if one is available in
   the session.

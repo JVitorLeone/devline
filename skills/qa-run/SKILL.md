@@ -18,7 +18,8 @@ These hold until the QA ends, also after the conversation is compacted.
 
 - After a compaction or in a new session, read `qa.md` again before the next action, in this order: everything
   above the cases; the ID and the Status of every case, with one command; in full, **only the rows that are not `ok`**;
-  the open failures and divergences. Do not load the whole file.
+  the open failures and divergences. Do not load the whole file. No yes written in **Now**: ask the
+  question of section 4 before any write.
 - Write the result in the row of the case **as soon as it ends**, before starting the next one. A case
   without a result was not run: run it again, looking first for the test data it may have left.
 - **Never stop because one case is blocked**, nor between groups to ask whether to go on. Mark it, say in
@@ -27,6 +28,8 @@ These hold until the QA ends, also after the conversation is compacted.
   numbered list: logins, scripts to run, settings, a deploy. Say which cases each item unblocks.
 - A question is asked **once**. If the answer does not settle it, take the safest assumption, write it in
   `qa.md` and go on. A doubt that unblocks no case waits for the delivery (section 6).
+- An unclear answer to a **permission** (environment, production, a record you did not create, a setting) is a
+  **no**: do not write, mark those cases `blocked`, go on with the others and ask again in the next message.
 - Write only in the environment named in the question of section 4. If its name, address or data suggests
   **production**, stop and ask.
 - Change only records you created, marked with a test prefix. To change a record you did not create, or a
@@ -43,8 +46,9 @@ These hold until the QA ends, also after the conversation is compacted.
    branch, plan or PR of the user is needed.
 2. **Version under test**: the branch that is deployed there and its commit. Ask if it is not known.
 3. The files of the work item: `git log --name-only --grep=<number> <ref>`.
-4. No repository profile: go on, and suggest `/devline:setup` at the end. The vault, the repository and the
-   spec are enough.
+4. No repository profile: go on with the vault, the repository and the spec, and suggest `/devline:setup` at the end.
+   As `never_read` use `**/.env*`, `**/web.config`, `**/app.config`, `**/appsettings*.json`, `**/*.pem`, `**/*.pfx`,
+   `**/*.key` and what the repository's `CLAUDE.md` forbids (principle 8).
 
 ## 2. Compare the spec with the code
 
@@ -71,8 +75,8 @@ Template: `${CLAUDE_PLUGIN_ROOT}/templates/work-item/qa.md`.
   "nobody"; empty, limit and just past it, invalid and fractional values, no permission,
   forbidden state, the same action twice, and **the same record seen in two places** (list, details, totals,
   report, history), which must agree.
-- One case checks one behavior. `Expected` comes from the spec, with the exact message, **never from the
-  code**. Where there is an open `DIV-xx`, name it.
+- One case checks one behavior. `Expected` comes from the spec as changed by the valid decisions (cite the
+  `D-xx`), with the exact message, **never from the code**. Where a `DIV-xx` is not settled, name it.
 - `Needs`: the `E-xx`, the `M-xx`, or what the user has to do. A case that lacks something only the user or the
   developer can give is not `pending`: it is `blocked`.
 - **Environment** (`E-xx`): the version deployed is the one under test (compare a served file with the ref),
@@ -85,14 +89,14 @@ Template: `${CLAUDE_PLUGIN_ROOT}/templates/work-item/qa.md`.
 ## 4. One question
 
 Show the counts (cases, `DIV-xx`, to confirm, `Q-xx`) and the main risks, and ask **one** question: run in
-`<environment>`, creating `<test data>`? List **everything** the cases need from the user until the end: each
-login, script and setting, and the version deployed. The yes covers creating and changing that test data, and
-more test records of the same kinds, in that environment, and nothing else.
+`<environment>`, creating `<test data>`? List **everything** the cases need from the user until the end: each login,
+script and setting, and the version deployed. The yes covers creating and changing that test data, and more test
+records of the same kinds, in that environment, and nothing else. Write the yes in **Now** at once (date,
+environment, what it covers, the user's words) and in `gates` of `state.md`.
 
 ## 5. Run
 
-Environment first, then test data, then the cases. An environment check that fails blocks only the cases that
-need it.
+Environment first, then test data, then the cases. A failed environment check blocks only the cases that need it.
 
 | Status | When |
 |---|---|
@@ -100,7 +104,7 @@ need it.
 | `ok` | the screen did what `Expected` says; the result says what was seen |
 | `failed` | it did not, twice. Opens an `F-xx` |
 | `blocked` | cannot run now; `Needs` says what is missing |
-| `known` | the difference is an open `DIV-xx`: no new failure |
+| `known` | the difference is a `DIV-xx` that is `open`, `to confirm` or `to fix`: no new failure |
 | `not-applicable` | cannot happen in this system; the result says why |
 
 - A failure is written right away: how to reproduce it with the test data, what was seen, what was expected
@@ -125,12 +129,12 @@ The user sends the texts. This skill never sends anything.
 
 ## 7. Retest (`--retest`, or the developer answered)
 
-1. Write each answer in its `F-xx` or `DIV-xx`. A decision goes through `/devline:decisions`.
-2. Check that the deployed version has the fix before running anything.
-3. Run the failed cases, and the ones that share their `Source` or test data. The new result replaces the old
-   one in the row; the old one, with its date, stays in the `F-xx`.
+1. Write each answer in its `F-xx` or `DIV-xx`; a decision goes through `/devline:decisions`. Check that the
+   deployed version has the fix before running anything.
+2. Before running, set to `pending` every case to repeat: the `failed` ones, the `known` ones whose `DIV-xx` was answered
+   and the ones that share their `Source` or test data. The old result, with its date, goes to the `F-xx` or
+   `DIV-xx`. A `DIV-xx` confirmed as intended: correct `Expected` first. One fixed is `closed` when its case passes.
 
 ## 8. Record
 
-`state.md`: phase `qa`, one History line with the counts, and in Next steps what is expected from the user, the
-developer and the PO.
+`state.md`: phase `qa`, one History line with the counts, and in Next steps what the user, the developer and the PO owe.
