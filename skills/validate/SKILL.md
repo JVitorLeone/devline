@@ -82,7 +82,10 @@ environment/database, and what data it changes. Inside a run, opening the app wa
 `run.covers` has it; anything that saves still needs to be there by name.
 
 - Start the app as `e2e.how_to_start` says.
-- Run the BDD scenarios that unit tests cannot cover (screens, end-to-end flows, files produced). Use the
+- With a `qa.md` in the folder (`/devline:qa-run`), do not write another list: run its `CT-xx` that are not `ok`
+  or whose screens changed since, by that skill's "Rules while running", and write each result in its row.
+  The functional table of `validation.md` cites the `CT-xx`. The permission above is still needed.
+- Without it, run the BDD scenarios that unit tests cannot cover (screens, end-to-end flows, files produced). Use the
   repository's E2E tooling if the profile mentions it; otherwise drive a browser, if one is available in
   the session.
 - Evidence: what was observed, values checked in the database (read-only queries, allowed only if no

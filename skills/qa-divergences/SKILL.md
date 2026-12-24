@@ -1,6 +1,6 @@
 ---
 name: qa-divergences
-description: Triages a QA divergence document for a work item - each divergence is checked against the original spec, the decisions and the current code (bug, already fixed, spec supports the code, spec silent, needs PO decision, environment) - plans the fixes, drafts the PO questions and writes the developer's response for QA. Use when the user brings a QA document, divergences, bugs found in testing, a "DIV" list, or asks to answer QA.
+description: Triages a QA divergence document for a work item - each divergence is checked against the original spec, the decisions and the current code (bug, already fixed, spec supports the code, spec silent, needs PO decision, environment) - plans the fixes, drafts the PO questions and writes the developer's response for QA. Use when the user brings a QA document, divergences, bugs found in testing, a "DIV" list, or asks to answer QA. To run the QA as the tester, use qa-run instead.
 argument-hint: "<QA document | work item id> [--respond]"
 ---
 
@@ -9,6 +9,8 @@ argument-hint: "<QA document | work item id> [--respond]"
 Read first: `${CLAUDE_PLUGIN_ROOT}/references/principles.md`,
 `${CLAUDE_PLUGIN_ROOT}/references/work-item-folder.md` and
 `${CLAUDE_PLUGIN_ROOT}/references/platforms.md`.
+
+For the developer who **receives** the QA. The user is the tester: `/devline:qa-run`.
 
 QA can be wrong, the spec can be silent, and the code can be wrong: decide each divergence on evidence.
 Write in the user's `language`; quotes stay verbatim. Template:

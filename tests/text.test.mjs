@@ -188,3 +188,11 @@ test('qa-run: what the proof taught', () => {
 });
 
 test('qa-run: a recorded decision is not reported as a defect', () => has('skills/qa-run/SKILL.md', /to confirm/));
+
+test('qa.md is known by the neighbours', () => {
+  for (const s of ['validate', 'qa-divergences', 'status']) has(`skills/${s}/SKILL.md`, /`\/devline:qa-run`/);
+  for (const s of ['validate', 'status']) has(`skills/${s}/SKILL.md`, /`qa\.md`/);
+  has('skills/validate/SKILL.md', /`CT-xx`/);
+  has('skills/qa-divergences/SKILL.md', /^description: .*To run the QA as the tester, use qa-run instead\.$/m);
+  has('skills/status/SKILL.md', /`qa` with `qa\.md` \|.*--retest/);
+});

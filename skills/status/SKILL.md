@@ -30,6 +30,7 @@ Answer in the user's `language`.
 
 Read `state.md` and list what exists in the folder. A `run` block means a run of `/devline:implement` is on:
 note its step, whether it is waiting for an answer, and the test rows in `run.test_data` not deleted yet.
+With a `qa.md`, read its "Now" and count the cases by Status with one command, without loading the whole file.
 Complete it with the real state, which may have moved outside devline:
 
 - `git status -sb` and `git log --oneline -5` of the work item's branch (only if it is the current
@@ -51,6 +52,7 @@ ABC123 - Export file · phase: pr · updated 2026-12-07
 Branch features/ABC123 (2 ahead of origin/main, clean)
 PR 123: active · 4 active threads · 1 approval
 Run: PR 1, step review, waiting for: <question>       (only with a `run` block)
+QA: 40 ok · 2 failed · 5 blocked · 12 pending         (only with a `qa.md`)
 
 Now: <"Now" line from state.md>
 Next step: <first open item in "Next steps", or what the phase suggests>
@@ -63,7 +65,7 @@ Suggested next step by phase:
 
 | Phase | Suggestion |
 |---|---|
-| new folder, no `analysis.md` | `/devline:spec-analyze <spec>` |
+| new folder, no `analysis.md` | `/devline:spec-analyze <spec>`; the user is the tester → `/devline:qa-run <spec>` |
 | `analysis` | finish `/devline:spec-analyze`; send the questions in `po-questions.md` |
 | `waiting-po` | `/devline:decisions "<answer>"` when the PO answers; or `/devline:spec-plan` going ahead on assumptions |
 | `spec-plan` | `/devline:spec-plan` (draft or re-plan), then approve |
@@ -72,7 +74,8 @@ Suggested next step by phase:
 | `pr` with active threads | `/devline:pr-fix <pr>` |
 | `pr` without active threads | `/devline:pr-fix <pr> --check` or wait for reviewers |
 | `fixes` | `/devline:implement` for the fix tasks, then reply (`/devline:pr-fix` or `/devline:qa-divergences --respond`) |
-| `qa` | `/devline:qa-divergences <document>` when QA reports; `--respond` when the fixes are done |
+| `qa` with `qa.md` | `/devline:qa-run` to continue; `--retest` when the developer answered |
+| `qa` without `qa.md` | `/devline:qa-divergences <document>` when QA reports; `--respond` when the fixes are done |
 
 Also flag: blocking Q-xx still open, decisions newer than the plan approval (re-plan needed, except the
 ones whose origin says "at a stop of the run"), plan tasks still pending, and a `validation.md` older than the last commit.
